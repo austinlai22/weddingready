@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 import { Closer } from '@/components/AppShell';
 import { MealSlot } from '@/components/eat/MealSlot';
 import { WeekStrip, type StripDay } from '@/components/train/WeekStrip';
+import { Explain, type ExplainItem } from '@/components/ui/Explain';
 import { EAT_CLOSER } from '@/lib/engine/copy';
 import { dayOfMonth, fmtDayLong, todayISO } from '@/lib/engine/dates';
 import { isTreatEntry, SLOT_DEFS } from '@/lib/engine/meals';
@@ -12,6 +13,7 @@ import { mealsLoggedCore } from '@/lib/progress';
 import { useApp } from '@/lib/state/store';
 import type { MealEntry } from '@/lib/types';
 import { usePlan, useToday, useUi, useViewDate } from '@/lib/ui';
+import { whyCalories, whyProtein } from '@/lib/why';
 
 const fmt = (n: number) => n.toLocaleString('en-US');
 
@@ -48,6 +50,15 @@ export default function EatPage() {
   const treatNights = dates.filter((d) => isTreatEntry(logs.meals[d]?.x, p.treat) || (logs.extras[d] ?? []).some((e) => isTreatEntry(e, p.treat))).length;
   const treatLabel = p.treat?.trim() || 'treat';
 
+  // Only the numbers this person chose to see get an explanation.
+  const explain: ExplainItem[] =
+    mode === 'portions_only'
+      ? []
+      : [
+          { topic: 'protein', label: 'Why this protein?', why: whyProtein(plan, t) },
+          ...(mode === 'habits_numbers' ? [{ topic: 'calories' as const, label: 'Why these calories?', why: whyCalories(plan, t, date) }] : []),
+        ];
+
   const canReachGoal = p.goals.includes('lose_fat') && !p.safety.edHistory && !p.goalReachedAt && t.inDeficit;
 
   return (
@@ -83,6 +94,7 @@ export default function EatPage() {
                   <div className="mini-tile"><span className="v">{Math.round(tot.f)} g</span><span className="k">fat · aim ~{t.fat[0]}–{t.fat[1]}</span></div>
                 </div>
               )}
+              <Explain items={explain} tone="dark" />
             </>
           )}
         </div>

@@ -83,15 +83,30 @@ export function weeklyLossCap(age?: number): number {
  * week (0.5% from 65), and at most 500 kcal alongside a strength goal.
  */
 export function plannedDeficit(p: Pick<Profile, 'weightKg' | 'goalWeightKg'> & Partial<Pick<Profile, 'age' | 'goals'>>, tdee: number, deficitDays?: number): number {
-  let cap = (weeklyLossCap(p.age) * p.weightKg * KCAL_PER_KG) / 7;
-  if (p.goals?.includes('strength')) cap = Math.min(cap, STRENGTH_DEFICIT_CAP);
+  return deficitSizing(p, tdee, deficitDays).kcal;
+}
+
+/** Which rule set the deficit's size: a goal weight, the gentle 15% default, or one of the caps. */
+export type DeficitLimit = 'goal' | 'gentle' | 'share' | 'weekly' | 'strength';
+
+/** plannedDeficit with the rule that decided it, so the app can explain the number. */
+export function deficitSizing(p: Pick<Profile, 'weightKg' | 'goalWeightKg'> & Partial<Pick<Profile, 'age' | 'goals'>>, tdee: number, deficitDays?: number): { kcal: number; limit: DeficitLimit } {
+  const weekly = (weeklyLossCap(p.age) * p.weightKg * KCAL_PER_KG) / 7;
+  const cap: { kcal: number; limit: DeficitLimit } =
+    p.goals?.includes('strength') && STRENGTH_DEFICIT_CAP < weekly ? { kcal: STRENGTH_DEFICIT_CAP, limit: 'strength' } : { kcal: weekly, limit: 'weekly' };
+  const pick = (...options: { kcal: number; limit: DeficitLimit }[]) => options.reduce((a, b) => (b.kcal < a.kcal ? b : a));
   if (p.goalWeightKg && deficitDays && deficitDays > 0) {
     const toLose = p.weightKg - p.goalWeightKg;
-    if (toLose <= 0) return 0;
+    if (toLose <= 0) return { kcal: 0, limit: 'goal' };
     const needed = (toLose * KCAL_PER_KG) / deficitDays / REALISTIC_SHARE;
-    return Math.min(needed, 0.2 * tdee, cap);
+    return pick({ kcal: needed, limit: 'goal' }, { kcal: 0.2 * tdee, limit: 'share' }, cap);
   }
-  return Math.min(0.15 * tdee, cap);
+  return pick({ kcal: 0.15 * tdee, limit: 'gentle' }, cap);
+}
+
+/** The lowest daily calories the plan will set: resting needs, and never under 1,500 (men) or 1,200 (everyone else). */
+export function calorieFloor(p: Pick<Profile, 'sex'>, bmrKcal: number): number {
+  return Math.max(bmrKcal, p.sex === 'male' ? 1500 : 1200);
 }
 
 export function targets(p: Profile, deficitAllowed: boolean, deficitDays?: number): Targets {
@@ -102,7 +117,7 @@ export function targets(p: Profile, deficitAllowed: boolean, deficitDays?: numbe
   let deficit = 0;
   if (deficitAllowed) {
     deficit = plannedDeficit(p, tdee, deficitDays);
-    const floor = Math.max(b, p.sex === 'male' ? 1500 : 1200);
+    const floor = calorieFloor(p, b);
     kcal = Math.min(tdee, Math.max(tdee - deficit, floor));
     deficit = tdee - kcal;
   }

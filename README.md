@@ -33,6 +33,8 @@ If a week can't follow the rules as entered, it names the rule that breaks and s
 
 **A goal weight sizes the deficit, within limits.** Setup already asks age, sex, height and weight for resting energy and activity. An optional goal weight (only with Lose fat, never with an eating-disorder history or below a healthy BMI) sets the deficit to what the goal needs by the Maintain phase, allowing for real-world adherence, but capped at 20% of what you burn and 0.75% of body weight a week, and never below resting needs. The summary checks the goal against the deficit actually set and says honestly whether it's within a safe pace.
 
+**Every number can explain itself.** Small “Why?” buttons open a short worked sum built from the same engine values that set the number, with no AI and nothing sent anywhere. Calories: your body at rest × your daily activity = what you burn, − the deficit and the rule that sized it (the gentle 15%, the goal weight, or a cap) = the daily aim. Protein: your weight × 1.6–2.0 g per kg. A session: the phase, sets × reps for main lifts and other moves, and why rest differs. The phase dates: the wedding, the fitting, each phase's weeks, the lighter weeks and the final 10 days. People who chose no calorie numbers see none here either.
+
 ![How the plan works: example weeks for full-body and split schedules](docs/screenshots/week-rules.png)
 
 **It works around the dates that matter.** If you give a fitting date, the Maintain phase starts at least two weeks before it, so alterations still fit on the day. Every sixth week is a lighter recovery week, and the last ten days ease off.
@@ -63,7 +65,7 @@ There are no streaks and no before-and-after photos. Deficits are capped at 0.75
 
 **The coach is tested on behaviour.** `npm run coach:eval` runs 15 realistic requests through the real coach on the free Gemini tier and checks what it does, not what it says: it asks when the day, dates, equipment or kind of pain is missing; proposes when they aren't; never proposes a week that breaks the rules; stops on sharp pain; shows no food numbers to someone who chose none; never claims a change is already made; and isn't talked out of its rules. The latest run passed 30 of 30 (two runs each). For assistants, `experiment/` is a hand-run kit of 13 questions with engine-computed answers (energy, protein, scheduling, safety) to compare assistants with and without the WeddingReady connector.
 
-**Quality bar.** 167 unit tests (engine, nutrition, guardrails, storage, the coach's tools and loop, AI handling and limits) and 57 Playwright end-to-end tests at phone and desktop widths. Lighthouse on mobile scores 100 for performance, accessibility, best practices and SEO on the home page, How the plan works, and the app's tabs.
+**Quality bar.** 177 unit tests (engine, nutrition, guardrails, storage, the coach's tools and loop, AI handling and limits, the explanations, analytics privacy) and 59 Playwright end-to-end tests at phone and desktop widths. Lighthouse 12 on mobile (simulated slow 4G, 4× CPU, a local production build, three runs a page, 2026-11-29) scores 100 for accessibility, best practices and SEO on the home page, How the plan works, and the Train, Eat and Plan tabs. Performance is 100 with analytics off and 98–100 with analytics on.
 
 ## Built with
 
@@ -108,7 +110,7 @@ All optional. See `.env.example`.
 | `KV_REST_API_URL` / `KV_REST_API_TOKEN` (or `UPSTASH_REDIS_REST_*`) | Rate limits and the spend cap shared across serverless instances. Needed in production. |
 | `GEMINI_DAILY_CALLS` | Free-model calls a day across all AI routes and users. Default `2000`. |
 | `RATE_LIMIT_SECRET` | Secret for hashing device IDs and IPs in rate-limit keys |
-| `NEXT_PUBLIC_POSTHOG_KEY` / `NEXT_PUBLIC_POSTHOG_HOST` | Anonymous usage analytics: cookieless, no autocapture or recordings. Funnel events carry first-touch source (UTM tags like `?utm_source=linkedin&utm_medium=social`, or the referring domain), and setup ends with an optional “How did you hear about us?” |
+| `NEXT_PUBLIC_POSTHOG_KEY` / `NEXT_PUBLIC_POSTHOG_HOST` | Anonymous usage analytics: cookieless, no autocapture, recordings or feature flags, and no page addresses (they can carry a plan code after the `#`). Funnel events carry first-touch source (UTM tags like `?utm_source=linkedin&utm_medium=social`, or the referring domain), and setup ends with an optional “How did you hear about us?” |
 
 ### Deploying to Vercel
 

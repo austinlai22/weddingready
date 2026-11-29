@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { PROTOTYPE_USER } from './fixtures';
 import { addDays } from './dates';
 import { buildPlan, dayPlan, targetsFor } from './plan';
-import { targets, plannedDeficit } from './nutrition';
+import { calorieFloor, deficitSizing, targets, plannedDeficit } from './nutrition';
 import { recommendWeek, EASY_CARDIO_ID } from './recommend';
 import { replanWeek } from './replan';
 import { engineTemplate, validateTemplate } from './schedule';
@@ -224,5 +224,32 @@ describe('age and goal combinations', () => {
     expect(plan.goal).toMatchObject({ reachable: true });
     expect(plan.goal!.highKg).toBeLessThanOrEqual(plan.goal!.toLoseKg);
     expect(plan.goal!.lowKg).toBeLessThanOrEqual(plan.goal!.highKg);
+  });
+});
+
+describe('deficit sizing (what "Why these calories?" explains)', () => {
+  const base = { weightKg: 80, age: 30 };
+  it('names the rule that set the deficit, and matches plannedDeficit', () => {
+    // No goal weight: a gentle 15% unless the weekly cap is smaller.
+    expect(deficitSizing({ ...base, goals: ['lose_fat'] }, 2400)).toEqual({ kcal: 360, limit: 'gentle' });
+    // 0.75% of 50 kg a week ≈ 413 kcal a day, under 15% of 3,000.
+    expect(deficitSizing({ weightKg: 50, age: 30, goals: ['lose_fat'] }, 3000).limit).toBe('weekly');
+    // From 65 the cap drops to 0.5%.
+    expect(deficitSizing({ weightKg: 50, age: 70, goals: ['lose_fat'] }, 3000).kcal).toBeCloseTo((0.005 * 50 * 7700) / 7);
+    // A strength goal caps it at 500 kcal.
+    expect(deficitSizing({ weightKg: 120, age: 30, goals: ['lose_fat', 'strength'] }, 4000)).toEqual({ kcal: 500, limit: 'strength' });
+    // A goal weight sizes it, up to 20% of needs.
+    expect(deficitSizing({ ...base, goalWeightKg: 78, goals: ['lose_fat'] }, 2400, 140).limit).toBe('goal');
+    expect(deficitSizing({ ...base, goalWeightKg: 70, goals: ['lose_fat'] }, 2000, 140)).toEqual({ kcal: 400, limit: 'share' });
+    expect(deficitSizing({ ...base, goalWeightKg: 82, goals: ['lose_fat'] }, 2400, 140)).toEqual({ kcal: 0, limit: 'goal' });
+    for (const p of [{ ...base, goals: ['lose_fat' as const] }, { ...base, goalWeightKg: 75, goals: ['lose_fat' as const, 'strength' as const] }]) {
+      expect(deficitSizing(p, 2600, 120).kcal).toBe(plannedDeficit(p, 2600, 120));
+    }
+  });
+
+  it('never goes under the calorie floor', () => {
+    expect(calorieFloor({ sex: 'female' }, 1100)).toBe(1200);
+    expect(calorieFloor({ sex: 'male' }, 1400)).toBe(1500);
+    expect(calorieFloor({ sex: 'female' }, 1350)).toBe(1350);
   });
 });
