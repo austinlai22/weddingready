@@ -53,7 +53,7 @@ const FEATURES: Feature[] = [
   {
     id: 'plan',
     title: 'Your week',
-    body: 'Strength days are placed around the runs, classes and sports you already do. When life gets in the way, move things.',
+    body: 'Strength days are placed around the runs, workout classes and sports you already do. When life gets in the way, move things.',
     points: [
       { icon: 'move', text: 'Drag a session, or tell the coach what came up, like a trip' },
       { icon: 'rest', text: 'Warns when a change leaves too little time to recover' },
@@ -85,13 +85,13 @@ const FAQS: { q: string; a: ReactNode }[] = [
     a: 'Tap “Choose for me” in setup. It picks how many strength days to do and adds easy cardio if you need it, based on your goals and what you already do, and tells you why. You can change anything afterwards.',
   },
   {
-    q: 'I already run or go to classes. Will it fit?',
+    q: 'I already run or go to workout classes. Will it fit?',
     a: 'Tell it what you already do and on which days. Strength sessions get placed around them with easy days in between. If your week is too full for that, it suggests a change.',
   },
   { q: 'What equipment do I need?', a: 'Whatever you have. There are versions of every workout for home dumbbells, a gym, or no equipment.' },
   {
     q: 'Is it different for men and women?',
-    a: 'A little. Where the evidence supports it: calorie needs, rest between sets, and where new lifters start push-ups. Separately, women start from a default of shorter, more frequent workouts: 5 workout days a week with 2 rest days, counting Pilates, runs and classes, and 30-minute strength sessions. That default is our choice for busy weeks, not a claim about sex differences, and you can change it.',
+    a: 'A little. Where the evidence supports it: calorie needs, rest between sets, and where new lifters start push-ups. Separately, women start from a default of shorter, more frequent workouts: 5 workout days a week with 2 rest days, counting Pilates, runs and workout classes, and 30–35 minute strength sessions that use supersets and circuits to fit more in. That default is our choice for busy weeks, not a claim about sex differences, and you can change it.',
   },
   { q: 'Do I need an account?', a: 'No. Your plan and logs are saved in your browser on your device. You can export a backup in Settings and import it somewhere else.' },
   {

@@ -11,7 +11,7 @@ import { PROTOTYPE_USER } from '../lib/engine/fixtures';
 import { buildPlan, dayPlan, targetsFor } from '../lib/engine/plan';
 import { bmr, weightAtBmi } from '../lib/engine/nutrition';
 import { engineTemplate, validateTemplate } from '../lib/engine/schedule';
-import { sessionMinutes } from '../lib/engine/workouts';
+import { GROUPED_EXTRA_MIN, sessionMinutes, usesGroups } from '../lib/engine/workouts';
 import { placeStrengthDays } from '../lib/engine/split';
 import { recommendWeek } from '../lib/engine/recommend';
 import { addDays } from '../lib/engine/dates';
@@ -47,7 +47,10 @@ for (const wedding of ['2026-12-10', '2027-02-20', '2027-10-17']) {
       const ids = s.exercises.map((e) => e.exercise.id);
       if (new Set(ids).size !== ids.length) flag('duplicate exercise', ctx + d);
       const mins = sessionMinutes(s.exercises);
-      if (mins > sessionMinutes_ + 0.01 && s.exercises.some((e) => !e.main)) flag('session over length with accessories left', ctx + d);
+      const grouped = s.exercises.some((e) => e.group);
+      if (mins > sessionMinutes_ + (grouped ? GROUPED_EXTRA_MIN : 0) + 0.01 && s.exercises.some((e) => !e.main)) flag('session over length with accessories left', ctx + d);
+      if (grouped !== usesGroups(sessionMinutes_, sex)) flag('grouping where it should not be (or missing)', ctx + d);
+      if (grouped && s.exercises.length < 4) flag('grouped session under 4 exercises', ctx + d + ' ' + s.exercises.length);
       if (s.exercises.some((e) => e.restMin < 30 || e.restMax <= e.restMin)) flag('odd rest', ctx + d);
       if (sex !== 'female' || experience !== 'new' || day.phase.name !== 'foundation') if (ids.includes('bw-incline-pushup') && equipment !== 'bodyweight') flag('incline outside its case', ctx + d + day.phase.name);
     }

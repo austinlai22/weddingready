@@ -2,7 +2,7 @@
 
 **WeddingReady helps people with a wedding in the next few months look and feel their best on the day, by working back from the wedding and fitting dates to a daily training and food plan that adjusts when life gets in the way.** Free, with no sign-up, and your data stays on your device.
 
-Tell it your wedding date (and your outfit fitting, if you know it). It works backwards to build a phased training and nutrition plan, fits strength sessions around the runs, classes and sports you already do, and shows you exactly what to do today.
+Tell it your wedding date (and your outfit fitting, if you know it). It works backwards to build a phased training and nutrition plan, fits strength sessions around the runs, workout classes and sports you already do, and shows you exactly what to do today.
 
 **[weddingready.vercel.app](https://weddingready.vercel.app)** · No sign-up. Tap **Try the example plan** on the home page to look around a plan that's ten weeks in.
 
@@ -21,7 +21,7 @@ Tell it your wedding date (and your outfit fitting, if you know it). It works ba
 **It schedules like a coach.** Strength days are placed by scoring every possible week against training rules:
 - Two or three days are full body, never back to back, with an easy day between.
 - Four days alternate upper and lower body; five days run upper, lower, push, pull, legs. Every muscle group gets two sessions a week, and back-to-back days never repeat the same main lifts.
-- Runs, rides, classes and sports are kept off strength days and the day before them.
+- Runs, rides, workout classes and sports are kept off strength days and the day before them.
 
 If a week can't follow the rules as entered, it names the rule that breaks and suggests the smallest fix: moving a class, or one fewer strength day.
 
@@ -29,7 +29,7 @@ If a week can't follow the rules as entered, it names the rule that breaks and s
 
 **Men and women get what the evidence supports, no more.** The training principles are the same for both sexes. The differences: women, who tend to recover faster between sets, rest about 15 seconds less on accessory exercises; men rest about 30 seconds more on main lifts; a new female lifter does incline push-ups during Foundation, then moves to the floor (with "hands on a counter if needed"); focus-area defaults differ when the outfit doesn't set them; calorie needs use the sex-specific Mifflin-St Jeor equation and floors (1,200 or 1,500 kcal). There's no menstrual-cycle periodisation: meta-analyses find only trivial, individual effects on performance.
 
-**Women start from a busier, shorter week (an owner decision).** Setup and Choose for me default women to 5 workout days a week with 2 rest days, counting runs, rides, Pilates or reformer, yoga, classes and sports (not walks), with 30-minute strength sessions (about 24–35 minutes as prescribed). Strength days fill the gap up to 5, at least 2; new lifters keep 2–3 full-body days and get easy cardio on the other days, and from 65 it stops at 4 strength days. Fewer days are used if the recovery rules can't hold. It's a product default for busy weeks, not an evidence-based sex difference, and anyone can change it.
+**Women start from a busier, shorter week (an owner decision).** Setup and Choose for me default women to 5 workout days a week with 2 rest days, counting runs, rides, Pilates or reformer, yoga, workout classes and sports (not walks), with 30-minute strength sessions. Those sessions use supersets and circuits so more fits in: each main lift is paired with a move that doesn't tire the same muscles (push with pull, upper with lower, a squat with a hinge, or core work), and the other moves run as circuits of 3 or supersets of 2, with rest after each round. They may run to about 35 minutes, and every one has at least 4 exercises (most have 6–7). Strength days fill the gap up to 5, at least 2; new lifters keep 2–3 full-body days and get easy cardio on the other days, and from 65 it stops at 4 strength days. Fewer days are used if the recovery rules can't hold. It's a product default for busy weeks, not an evidence-based sex difference, and anyone can change it.
 
 **Age and goals change the plan where guidance says they should.** Age sets resting energy for everyone. From 65, weight loss is capped at 0.5% of body weight a week (dieting costs older adults more muscle and bone), each warm-up adds a balance drill (WHO guidance for older adults), and Choose for me stops at four strength days. A strength goal combined with Lose fat keeps the deficit at or under 500 kcal a day, since larger deficits blunt strength and muscle gains. A BMI of 30 or more sets protein from the weight at BMI 27, and suggested cardio is low-impact (walk, bike or swim). Pregnancy and postpartum remove the deficit, and the safety note carries ACOG's training advice (prop up moves done lying on your back from the second trimester, don't hold your breath, start again lighter once cleared). Session length counts the longer or shorter rest, so a 45-minute session stays 45 minutes for everyone.
 

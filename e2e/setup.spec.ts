@@ -85,7 +85,7 @@ test('a packed week gets full-body days apart, and a one-tap fix', async ({ page
   await page.getByRole('radio', { name: '3', exact: true }).click();
   await page.getByRole('button', { name: '+ Walk' }).click();
   await addActivity(page, 'Run', 'Run', ['Thursday']);
-  await addActivity(page, 'Classes', 'Class', ['Monday', 'Tuesday', 'Wednesday', 'Thursday']);
+  await addActivity(page, 'Workout classes', 'Workout class', ['Monday', 'Tuesday', 'Wednesday', 'Thursday']);
   await addActivity(page, 'Sports', 'Sports', ['Monday']);
   await page.getByRole('radio', { name: /Mostly sitting/ }).click();
   await page.getByRole('button', { name: 'Next' }).click();

@@ -18,7 +18,8 @@ import { defaultWeekTemplate, isHardActivity, placeStrengthDays } from './split'
 //   WHO advises balance work alongside strength, which goes in the warm-up.
 // - Women start from a different default (an owner decision for busy weeks,
 //   not a claim about sex differences): 5 workout days a week with 2 rest days,
-//   counting what they already do, and 30-minute strength sessions. New lifters
+//   counting what they already do, and 30-minute strength sessions (supersets
+//   and circuits, about 30–35 minutes; see groupForShortSession). New lifters
 //   keep 2–3 full-body days and fill the rest with easy cardio; from 65, at most
 //   4 strength days. Everything stays editable.
 
@@ -54,7 +55,7 @@ interface Inputs {
 export const WOMEN_WORKOUT_DAYS = 5;
 export const WOMEN_SESSION_MINUTES = 30;
 
-/** Days that already have a workout: runs, rides, Pilates, yoga, classes, sports, other. Walks and suggested easy cardio don't count. */
+/** Days that already have a workout: runs, rides, Pilates, yoga, workout classes, sports, other. Walks and suggested easy cardio don't count. */
 export function workoutDays(activities: Activity[]): Set<number> {
   return new Set(activities.filter((a) => a.type !== 'walk' && a.id !== EASY_CARDIO_ID).flatMap((a) => a.days.filter((d) => d >= 0 && d <= 6)));
 }
@@ -89,7 +90,7 @@ function recommendWomensWeek(i: Inputs): WeekRecommendation {
     return { strengthDays: 2, sessionMinutes: WOMEN_SESSION_MINUTES, cardio: null, reasons };
   }
   reasons.push(
-    `${WOMEN_WORKOUT_DAYS} workout days a week with 2 rest days, and 30-minute strength sessions: a starting point built for busy weeks${already.size ? `, counting the ${already.size} day${already.size === 1 ? '' : 's'} you already work out` : ''}. Change anything below.`,
+    `${WOMEN_WORKOUT_DAYS} workout days a week with 2 rest days, and 30–35 minute strength sessions using supersets and circuits: a starting point built for busy weeks${already.size ? `, counting the ${already.size} day${already.size === 1 ? '' : 's'} you already work out` : ''}. Change anything below.`,
   );
   reasons.push(`${days} strength days${days <= 3 ? ', full body' : days === 4 ? ', upper and lower body' : ' (upper, lower, push, pull, legs)'}.`);
   if (cap === 'new') reasons.push('New lifters start with full-body days and a rest day between them while learning the moves; easy cardio fills the other workout days.');

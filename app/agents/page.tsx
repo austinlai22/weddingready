@@ -19,7 +19,7 @@ const TOOLS: { name: string; icon: IconName; does: string }[] = [
   { name: 'build_plan', icon: 'phases', does: 'Builds the phased plan from today to the wedding: phases and dates, recovery weeks, the taper, and the weekly schedule around existing activities.' },
   { name: 'get_workout', icon: 'dumbbell', does: 'Gives one day’s workout: each exercise with sets, reps, rest and how to do it.' },
   { name: 'calendar_events', icon: 'calendar', does: 'Turns the coming weeks into dated events with a time and the workout in each, so an assistant with a calendar connector can add them, plus a calendar file link.' },
-  { name: 'plan_week', icon: 'move', does: 'Picks strength days around runs, classes and sports, says which recovery rule a week breaks, and suggests the smallest fix.' },
+  { name: 'plan_week', icon: 'move', does: 'Picks strength days around runs, workout classes and sports, says which recovery rule a week breaks, and suggests the smallest fix.' },
   { name: 'nutrition_targets', icon: 'meal', does: 'Gives daily calorie, protein, carb and fat targets for maintenance or gentle fat loss, with the safety rules applied.' },
   { name: 'search_foods', icon: 'search', does: 'Looks up calories and macros for foods, with USDA sources.' },
 ];

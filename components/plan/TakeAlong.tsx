@@ -123,7 +123,7 @@ export function TakeAlong({ plan, today }: { plan: Plan; today: string }) {
         </div>
         <label className="small" style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 44 }}>
           <input type="checkbox" checked={activities} onChange={(e) => setActivities(e.target.checked)} style={{ width: 20, height: 20, flex: 'none' }} />
-          <span>Include my runs, classes and other activities</span>
+          <span>Include my runs, workout classes and other activities</span>
         </label>
 
         {provider === 'apple' && (

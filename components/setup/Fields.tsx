@@ -218,12 +218,12 @@ function WomensDefaultNote({ d }: { d: Draft }) {
     <p className="fit-note" role="status">
       {total >= WOMEN_WORKOUT_DAYS ? (
         <>
-          Set for you: <strong>{WOMEN_WORKOUT_DAYS} workout days a week</strong> with 2 rest days: {d.strengthDays} strength sessions of 30 minutes
+          Set for you: <strong>{WOMEN_WORKOUT_DAYS} workout days a week</strong> with 2 rest days: {d.strengthDays} strength sessions of 30–35 minutes using supersets and circuits
           {already.size ? `, plus the ${already.size} day${already.size === 1 ? '' : 's'} you already work out` : ''}. A starting point for busy weeks; change anything.
         </>
       ) : (
         <>
-          Set for you: <strong>{d.strengthDays} strength sessions of 30 minutes</strong>
+          Set for you: <strong>{d.strengthDays} strength sessions of 30–35 minutes</strong> using supersets and circuits
           {already.size ? `, plus the ${already.size} day${already.size === 1 ? '' : 's'} you already work out` : ''}. Choose for me adds easy cardio to make {WOMEN_WORKOUT_DAYS} workout days with 2 rest days.
         </>
       )}
@@ -231,7 +231,7 @@ function WomensDefaultNote({ d }: { d: Draft }) {
   );
 }
 
-const ACT_LABEL: Record<ActivityType, string> = { walk: 'Walk', run: 'Run', pilates: 'Pilates', yoga: 'Yoga', cycling: 'Cycling', classes: 'Classes', sports: 'Sports', other: 'Other' };
+const ACT_LABEL: Record<ActivityType, string> = { walk: 'Walk', run: 'Run', pilates: 'Pilates', yoga: 'Yoga', cycling: 'Cycling', classes: 'Workout classes', sports: 'Sports', other: 'Other' };
 
 export function ActivityFields({ d, set }: F) {
   const update = (id: string, patch: Partial<Draft['activities'][number]>) =>
@@ -252,7 +252,7 @@ export function ActivityFields({ d, set }: F) {
     }));
   return (
     <div className="stack-12">
-      <p className="small muted">Add what you already do. It goes into your week as your own sessions.</p>
+      <p className="small muted">Add the workouts you already do, like runs, Pilates or reformer, yoga, workout classes (spin, HIIT, barre) and sports, plus regular walks. They go into your week as your own sessions.</p>
       {d.activities.map((a) => (
         <div key={a.id} className="card stack-10">
           <div className="row-between">

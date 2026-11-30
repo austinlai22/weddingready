@@ -222,7 +222,7 @@ function weekCheck(p: Pick<Profile, 'strengthDays' | 'activities' | 'equipment' 
 }
 
 const SPLIT_RULES =
-  '2–3 strength days are full body: never back to back, with an easy day (rest, walk, yoga or Pilates) between them. 4 days is upper/lower and 5 days is upper, lower, push, pull, legs; those may run back to back, but never the same main lifts two days running, and the week keeps at least one easy day. Runs, rides, classes and sports are kept off strength days where possible.';
+  '2–3 strength days are full body: never back to back, with an easy day (rest, walk, yoga or Pilates) between them. 4 days is upper/lower and 5 days is upper, lower, push, pull, legs; those may run back to back, but never the same main lifts two days running, and the week keeps at least one easy day. Runs, rides, workout classes and sports are kept off strength days where possible.';
 
 // ---------- build_plan ----------
 
@@ -341,6 +341,7 @@ export function getWorkout(input: TrainingInput & { date?: string }, today: stri
               main_lift: e.main,
               focus_muscle: e.focus,
               rest_seconds: `${e.restMin}–${e.restMax}`,
+              ...(e.group ? { superset: `${e.group.label}${e.group.index}`, superset_note: `${e.group.kind === 'circuit' ? 'Circuit' : 'Superset'} ${e.group.label}: one set of each, back to back, then rest` } : {}),
               how_to: e.exercise.cues,
             })),
             weights: s.weightTip,

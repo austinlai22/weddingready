@@ -306,3 +306,42 @@ describe('the women’s default: 5 workout days, 30-minute sessions, 2 rest days
     expect(recommendWeek({ ...base, goals: ['tone'], sex: 'male' }).sessionMinutes).toBeUndefined();
   });
 });
+
+describe('supersets and circuits in women’s 30-minute sessions', () => {
+  const ctx = { phase: 'strength' as const, goals: ['tone' as const], experience: 'some' as const, focusAreas: [], recovery: false, taper: false };
+
+  it('groups only women’s 30-minute sessions', () => {
+    expect(buildWorkout('R', 'home_db', 30, { ...ctx, sex: 'female' }).some((e) => e.group)).toBe(true);
+    expect(buildWorkout('R', 'home_db', 30, { ...ctx, sex: 'male' }).some((e) => e.group)).toBe(false);
+    expect(buildWorkout('R', 'home_db', 45, { ...ctx, sex: 'female' }).some((e) => e.group)).toBe(false);
+  });
+
+  it('fits more exercises in: a pull day has at least 4 exercises, in about 30–35 minutes', () => {
+    for (const phase of ['foundation', 'strength', 'shape', 'maintain'] as const) {
+      for (const key of ['U', 'L', 'P', 'R', 'G', 'A', 'B', 'C'] as const) {
+        const w = buildWorkout(key, 'home_db', 30, { ...ctx, phase, sex: 'female' });
+        expect(w.length).toBeGreaterThanOrEqual(4);
+        expect(sessionMinutes(w)).toBeLessThanOrEqual(35);
+        const straight = buildWorkout(key, 'home_db', 30, { ...ctx, phase, sex: 'unspecified' });
+        expect(w.length).toBeGreaterThanOrEqual(straight.length);
+      }
+    }
+  });
+
+  it('pairs main lifts only with moves that don’t tire the same muscles first, and rests after the round', () => {
+    const w = buildWorkout('U', 'home_db', 30, { ...ctx, sex: 'female' });
+    const a = w.filter((e) => e.group?.label === 'A');
+    expect(a.map((e) => e.exercise.pattern)).toEqual(['hpush', 'hpull']);
+    // The last of a group carries the round's rest: the longest any of them needs.
+    expect(a[1].restMax).toBe(Math.max(...a.map((e) => e.restMax)));
+    const legs = buildWorkout('L', 'home_db', 30, { ...ctx, sex: 'female' });
+    const pair = legs.filter((e) => e.group?.label === 'A').map((e) => e.exercise.pattern);
+    expect(pair).toEqual(['squat', 'hinge']);
+  });
+
+  it('times a group as rounds: one set of each, then one rest', () => {
+    const w = buildWorkout('U', 'home_db', 30, { ...ctx, sex: 'female' });
+    const plain = w.map(({ group: _g, ...e }) => (void _g, e));
+    expect(sessionMinutes(w)).toBeLessThan(sessionMinutes(plain));
+  });
+});

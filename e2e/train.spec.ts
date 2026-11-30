@@ -67,3 +67,28 @@ test('days still to come can be looked at but not logged', async ({ page }) => {
   await expect(page.getByRole('button', { name: /set 1$/ }).first()).toBeDisabled();
   await expect(page.getByRole('button', { name: /Finish workout/ })).toHaveCount(0);
 });
+
+test('a 30-minute session for a woman uses supersets, with rest after each round', async ({ page }) => {
+  const con = watchConsole(page);
+  await page.clock.install({ time: MONDAY });
+  const { PROTOTYPE_USER } = await import('../lib/engine/fixtures');
+  await seed(page, { ...PROTOTYPE_USER, sessionMinutes: 30 });
+  await page.goto('/train');
+  await expect(page.getByText('Supersets and circuits · the rest timer starts after each round')).toBeVisible();
+  const a = page.getByRole('group', { name: /^(Superset|Circuit) A$/ });
+  await expect(a.getByText(/One set of each, back to back, then rest/)).toBeVisible();
+  const bubbles = a.locator('.bubble');
+  const cards = a.locator('.ex-card');
+  const size = await cards.count();
+  expect(size).toBeGreaterThanOrEqual(2);
+  // A1 set 1: straight on to A2, no timer yet.
+  await cards.nth(0).locator('.bubble').first().click();
+  await expect(page.locator('.rest-timer')).toHaveCount(0);
+  for (let i = 1; i < size - 1; i++) await cards.nth(i).locator('.bubble').first().click();
+  await expect(page.locator('.rest-timer')).toHaveCount(0);
+  // The last of the round starts the rest.
+  await cards.nth(size - 1).locator('.bubble').first().click();
+  await expect(page.locator('.rest-timer')).toHaveCount(1);
+  expect(await bubbles.count()).toBeGreaterThan(size);
+  con.expectClean();
+});

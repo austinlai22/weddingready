@@ -141,6 +141,11 @@
 .focus-dot { width: 9px; height: 9px; border-radius: 999px; background: var(--color-rose); display: inline-block; flex: none; }
 .rx { font-size: 15px; font-weight: 500; color: var(--color-muted); }
 .rx.changed { font-weight: 700; color: var(--color-rose); }
+.grp-tag { display: inline-block; margin-right: 8px; padding: 1px 7px; border-radius: 6px; background: var(--color-plum); color: var(--color-ground); font-size: 12px; font-weight: 700; letter-spacing: 0.02em; vertical-align: 1px; }
+.ex-group { display: flex; flex-direction: column; gap: 10px; padding-left: 12px; border-left: 3px solid var(--color-rose); }
+.ex-group-head { display: flex; flex-direction: column; gap: 2px; }
+.ex-group-head .t { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-rose-dark); }
+.ex-group-head .s { font-size: 14px; color: var(--color-muted); }
 .weight { display: flex; align-items: center; gap: 6px; flex: none; background: var(--color-ground); border: 1px solid var(--color-line); border-radius: 12px; padding: 6px 10px; min-height: 44px; box-sizing: border-box; }
 .weight input { width: 56px; border: 0; background: transparent; font-size: 18px; font-weight: 700; color: var(--color-ink); text-align: right; outline-offset: 4px; }
 .weight span { font-size: 13px; font-weight: 600; color: var(--color-muted); }

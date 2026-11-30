@@ -382,7 +382,7 @@ export const ACTIVITY_DEFAULT_LABEL: Record<ActivityType, string> = {
   pilates: 'Pilates',
   yoga: 'Yoga',
   cycling: 'Cycling',
-  classes: 'Class',
+  classes: 'Workout class',
   sports: 'Sports',
   other: '',
 };
