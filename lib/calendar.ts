@@ -40,7 +40,10 @@ export function calendarEvents(plan: Plan, schedule: Schedule | WeekTemplate | n
     if (day.status !== 'active') continue;
     for (const s of day.mainSessions) {
       if (s.kind === 'strength') {
-        const lines = s.exercises.map((e) => `• ${e.group ? `${e.group.label}${e.group.index} ` : ''}${e.exercise.name}: ${e.rx}`);
+        const lines = s.exercises.flatMap((e) => [
+          `• ${e.group ? `${e.group.label}${e.group.index} ` : ''}${e.exercise.name}: ${e.rx}`,
+          ...(e.group?.finisher && e.group.index === e.group.size ? [`• Finisher: ${e.group.finisher.seconds} sec ${e.group.finisher.name.toLowerCase()}`] : []),
+        ]);
         const notes = [
           `${day.phase.label} phase, week ${day.week} of ${plan.timeline.totalWeeks}.${day.recovery ? ' Recovery week: 2 sets each.' : ''}${day.taper ? ' Final 10 days: 2 sets each.' : ''}`,
           `Warm-up (5 min): ${s.warmup}`,

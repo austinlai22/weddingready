@@ -251,10 +251,17 @@ function StrengthBlock({ plan, day, date, s, isDone, locked }: { plan: Plan; day
                 {grp.kind === 'circuit' ? 'Circuit' : 'Superset'} {grp.label} · {rounds} rounds
               </span>
               <span className="s">
-                One set of each, back to back, then rest {last.restMin}–{last.restMax} sec.
+                One set of each, back to back, then rest {last.restMin}–{last.restMax} sec.{grp.finisher ? ' After the last round, a 30-second cardio finisher.' : ''}
               </span>
             </div>
             {cards}
+            {grp.finisher && (
+              <div className="finisher">
+                <span className="t">Finisher · {grp.finisher.seconds} sec</span>
+                <span className="n">{grp.finisher.name}</span>
+                <span className="s">{grp.finisher.how}</span>
+              </div>
+            )}
           </div>
         );
       })}

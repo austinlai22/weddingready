@@ -146,6 +146,10 @@
 .ex-group-head { display: flex; flex-direction: column; gap: 2px; }
 .ex-group-head .t { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-rose-dark); }
 .ex-group-head .s { font-size: 14px; color: var(--color-muted); }
+.finisher { display: flex; flex-direction: column; gap: 2px; background: var(--color-plum); color: var(--color-ground); border-radius: 16px; padding: 14px 16px; }
+.finisher .t { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-gold); }
+.finisher .n { font-size: 16px; font-weight: 700; }
+.finisher .s { font-size: 14px; color: var(--color-on-plum); }
 .weight { display: flex; align-items: center; gap: 6px; flex: none; background: var(--color-ground); border: 1px solid var(--color-line); border-radius: 12px; padding: 6px 10px; min-height: 44px; box-sizing: border-box; }
 .weight input { width: 56px; border: 0; background: transparent; font-size: 18px; font-weight: 700; color: var(--color-ink); text-align: right; outline-offset: 4px; }
 .weight span { font-size: 13px; font-weight: 600; color: var(--color-muted); }

@@ -77,6 +77,8 @@ test('a 30-minute session for a woman uses supersets, with rest after each round
   await expect(page.getByText('Supersets and circuits · the rest timer starts after each round')).toBeVisible();
   const a = page.getByRole('group', { name: /^(Superset|Circuit) A$/ });
   await expect(a.getByText(/One set of each, back to back, then rest/)).toBeVisible();
+  // Each group ends with a 30-second cardio finisher.
+  await expect(a.getByText('Finisher · 30 sec')).toBeVisible();
   const bubbles = a.locator('.bubble');
   const cards = a.locator('.ex-card');
   const size = await cards.count();

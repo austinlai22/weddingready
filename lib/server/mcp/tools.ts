@@ -341,7 +341,7 @@ export function getWorkout(input: TrainingInput & { date?: string }, today: stri
               main_lift: e.main,
               focus_muscle: e.focus,
               rest_seconds: `${e.restMin}–${e.restMax}`,
-              ...(e.group ? { superset: `${e.group.label}${e.group.index}`, superset_note: `${e.group.kind === 'circuit' ? 'Circuit' : 'Superset'} ${e.group.label}: one set of each, back to back, then rest` } : {}),
+              ...(e.group ? { superset: `${e.group.label}${e.group.index}`, superset_note: `${e.group.kind === 'circuit' ? 'Circuit' : 'Superset'} ${e.group.label}: one set of each, back to back, then rest${e.group.finisher ? `; after the last round, ${e.group.finisher.seconds} sec of ${e.group.finisher.name.toLowerCase()}` : ''}` } : {}),
               how_to: e.exercise.cues,
             })),
             weights: s.weightTip,

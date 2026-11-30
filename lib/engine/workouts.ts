@@ -202,6 +202,8 @@ export interface RxContext {
   taper: boolean;
   /** Changes rest between sets (see sexAdjustedRest). Unspecified keeps the defaults. */
   sex?: Sex;
+  /** No jumping: pregnancy or postpartum, 65 and over, or a BMI of 30 or more. Picks the gentler cardio finishers. */
+  lowImpact?: boolean;
 }
 
 export interface Prescribed {
@@ -228,7 +230,27 @@ export interface ExerciseGroup {
   /** 1-based position in the group (A1, A2…). */
   index: number;
   size: number;
+  /** A short burst of cardio after the last round of the group. */
+  finisher?: Finisher;
 }
+
+export interface Finisher {
+  name: string;
+  how: string;
+  seconds: number;
+}
+
+/** 30-second cardio finishers, one per group in turn; the low-impact ones never leave the floor. */
+const FINISHERS: Finisher[] = [
+  { name: 'Jumping jacks', how: 'Arms overhead as your feet jump out, back in. Quick and light.', seconds: 30 },
+  { name: 'High knees', how: 'Run on the spot, knees to hip height, pumping your arms.', seconds: 30 },
+  { name: 'Mountain climbers', how: 'Hands under shoulders, drive your knees to your chest in turn, hips low.', seconds: 30 },
+];
+const LOW_IMPACT_FINISHERS: Finisher[] = [
+  { name: 'Step jacks', how: 'Step one foot out as your arms go up, back in, then the other side. No jumping.', seconds: 30 },
+  { name: 'Fast march', how: 'March on the spot as fast as is comfortable, knees up, arms swinging.', seconds: 30 },
+  { name: 'Standing knee drives', how: 'Reach up, then pull one knee up as your arms come down. Alternate sides, quick but steady.', seconds: 30 },
+];
 
 const SIDE_TEXT = { leg: 'per leg', side: 'per side', arm: 'per arm' } as const;
 
@@ -328,6 +350,8 @@ export function sessionMinutes(list: Prescribed[]): number {
       const rest = Math.max(...inRound.map((p) => (p.main ? 2.5 : 1.75) - WORK_MIN + (p.restShift ?? 0) / 60));
       total += inRound.length * WORK_MIN + (inRound.length - 1) * SWITCH_MIN + rest;
     }
+    const finisher = g[0].group?.finisher;
+    if (finisher) total += finisher.seconds / 60 + SWITCH_MIN;
   }
   return total;
 }
@@ -370,7 +394,7 @@ function nonCompeting(a: Pattern, b: Pattern): boolean {
  * (an overhead press with a chest fly). The other moves go in circuits of 3, or
  * supersets of 2.
  */
-export function groupForShortSession(list: Prescribed[]): Prescribed[] {
+export function groupForShortSession(list: Prescribed[], opts: { finisher?: boolean; lowImpact?: boolean } = {}): Prescribed[] {
   const plain = list.map(({ group: _g, ...p }) => (void _g, p as Prescribed));
   const chunks: Prescribed[][] = [];
   const mains = plain.filter((p) => p.main);
@@ -400,16 +424,18 @@ export function groupForShortSession(list: Prescribed[]): Prescribed[] {
     if (c.length === 1) return c;
     const label = String.fromCharCode(65 + letter++);
     const kind = c.length === 2 ? 'superset' : 'circuit';
+    const pool = opts.lowImpact ? LOW_IMPACT_FINISHERS : FINISHERS;
+    const finisher = opts.finisher ? pool[(letter - 1) % pool.length] : undefined;
     // The timer runs after the last exercise of a round, for the longest rest any of them needs.
     const restMin = Math.max(...c.map((p) => p.restMin));
     const restMax = Math.max(...c.map((p) => p.restMax));
-    return c.map((p, i) => ({ ...p, group: { label, kind, index: i + 1, size: c.length }, ...(i === c.length - 1 ? { restMin, restMax } : {}) }));
+    return c.map((p, i) => ({ ...p, group: { label, kind, index: i + 1, size: c.length, ...(finisher ? { finisher } : {}) }, ...(i === c.length - 1 ? { restMin, restMax } : {}) }));
   });
 }
 
 /** Drops accessories from the end until the session fits. Main lifts are never trimmed. With `grouped`, supersets and circuits are re-formed each time. */
-export function trimToFit(list: Prescribed[], minutes: number, grouped = false): Prescribed[] {
-  let out = grouped ? groupForShortSession(list) : [...list];
+export function trimToFit(list: Prescribed[], minutes: number, grouped: false | { finisher?: boolean; lowImpact?: boolean } = false): Prescribed[] {
+  let out = grouped ? groupForShortSession(list, grouped) : [...list];
   while (sessionMinutes(out) > minutes) {
     let idx = -1;
     for (let i = out.length - 1; i >= 0; i--) {
@@ -420,7 +446,7 @@ export function trimToFit(list: Prescribed[], minutes: number, grouped = false):
     }
     if (idx === -1) break;
     out.splice(idx, 1);
-    if (grouped) out = groupForShortSession(out);
+    if (grouped) out = groupForShortSession(out, grouped);
   }
   return out;
 }
@@ -491,8 +517,9 @@ export function buildWorkout(
   const ids = slots.map((s) => s.id);
   const list = slots.map((s) => prescribe(exerciseById(resolveSlot(s.id, ids, ctx, swaps)), s.main, ctx));
   // Grouped sessions may run to about 35 minutes ("30–35"), the room supersets and circuits need to add exercises.
+  // Each superset or circuit ends with a 30-second cardio finisher, except in lighter weeks (recovery, the final 10 days).
   const grouped = usesGroups(sessionLength, ctx.sex);
-  return trimToFit(list, grouped ? sessionLength + GROUPED_EXTRA_MIN : sessionLength, grouped);
+  return trimToFit(list, grouped ? sessionLength + GROUPED_EXTRA_MIN : sessionLength, grouped && { finisher: !ctx.recovery && !ctx.taper, lowImpact: ctx.lowImpact });
 }
 
 // Patterns that can stand in for each other when a joint needs a break.

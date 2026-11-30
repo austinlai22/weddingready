@@ -345,3 +345,40 @@ describe('supersets and circuits in women’s 30-minute sessions', () => {
     expect(sessionMinutes(w)).toBeLessThan(sessionMinutes(plain));
   });
 });
+
+describe('30-second cardio finishers', () => {
+  const ctx = { phase: 'strength' as const, goals: ['tone' as const], experience: 'some' as const, focusAreas: [], recovery: false, taper: false, sex: 'female' as const };
+  const finishers = (w: ReturnType<typeof buildWorkout>) => [...new Map(w.filter((e) => e.group).map((e) => [e.group!.label, e.group!.finisher])).values()];
+
+  it('end every superset and circuit, and count toward the session’s time', () => {
+    const w = buildWorkout('U', 'home_db', 30, ctx);
+    const f = finishers(w);
+    expect(f.length).toBeGreaterThan(0);
+    expect(f.every((x) => x?.seconds === 30)).toBe(true);
+    expect(f[0]?.name).toBe('Jumping jacks');
+    const without = w.map((e) => (e.group ? { ...e, group: { ...e.group, finisher: undefined } } : e));
+    expect(sessionMinutes(w) - sessionMinutes(without)).toBeCloseTo(f.length * 0.75);
+    expect(sessionMinutes(w)).toBeLessThanOrEqual(35);
+  });
+
+  it('never jump when low impact is needed, and skip lighter weeks', () => {
+    expect(finishers(buildWorkout('U', 'home_db', 30, { ...ctx, lowImpact: true })).map((x) => x?.name)).not.toContain('Jumping jacks');
+    expect(finishers(buildWorkout('U', 'home_db', 30, { ...ctx, recovery: true })).every((x) => !x)).toBe(true);
+    expect(finishers(buildWorkout('U', 'home_db', 30, { ...ctx, taper: true })).every((x) => !x)).toBe(true);
+  });
+
+  it('are low impact in pregnancy, from 65 and at a BMI of 30 or more', () => {
+    const at = (p: Partial<typeof PROTOTYPE_USER>) => {
+      const plan = buildPlan({ ...PROTOTYPE_USER, sessionMinutes: 30, ...p });
+      for (let i = 0; i < 28; i++) {
+        const d = dayPlan(plan, null, addDays('2027-03-01', i));
+        const s = d.sessions.find((x) => x.kind === 'strength');
+        if (s?.kind === 'strength' && !d.recovery) return s.exercises.find((e) => e.group?.finisher)?.group?.finisher?.name;
+      }
+    };
+    expect(at({})).toBe('Jumping jacks');
+    expect(at({ age: 66 })).toBe('Step jacks');
+    expect(at({ weightKg: 85 })).toBe('Step jacks');
+    expect(at({ safety: { pregnantOrPostpartum: true, edHistory: false, medicalCondition: false } })).toBe('Step jacks');
+  });
+});
