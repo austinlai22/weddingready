@@ -164,6 +164,14 @@ export function whySession(plan: Plan, day: DayPlan, s: StrengthSession): Why {
   } else {
     rows.push({ label: 'Rest', value: `${s.restMin}–${s.restMax} sec`, note: restNote });
   }
+  const labels = [...new Set(s.exercises.flatMap((e) => (e.group ? [e.group.label] : [])))];
+  if (labels.length) {
+    rows.push({
+      label: 'Supersets and circuits',
+      value: labels.join(', '),
+      note: `Exercises in a group are done back to back, one set of each, then you rest. That fits more exercises into a 30-minute session. Main lifts are paired with moves that don’t tire the same muscles.${s.exercises.some((e) => e.group?.finisher) ? ' Each group ends with a 30-second cardio finisher.' : ''}`,
+    });
+  }
   return { rows };
 }
 

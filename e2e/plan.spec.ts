@@ -216,3 +216,59 @@ test('the current tab stays readable under the pointer', async ({ page }) => {
   await tab.hover();
   await expect(tab).toHaveCSS('color', 'rgb(251, 246, 243)');
 });
+
+test('wedding events: a party moves the session within the week, a trip switches equipment, and Settings keeps them', async ({ page }) => {
+  const con = watchConsole(page);
+  await page.clock.install({ time: MONDAY });
+  await seed(page);
+  await page.goto('/plan');
+  const events = page.getByRole('region', { name: 'Wedding events' });
+  await events.getByRole('button', { name: '+ Add an event' }).click();
+  await events.getByRole('radio', { name: 'Party' }).click();
+  await events.getByLabel('Date').fill('2026-11-16');
+  await events.getByLabel('Name (optional)').fill('Engagement party');
+  await events.getByRole('button', { name: 'Add event' }).click();
+  await expect(events.getByText('Engagement party')).toBeVisible();
+
+  await events.getByRole('button', { name: '+ Add an event' }).click();
+  await events.getByRole('radio', { name: 'Trip' }).click();
+  await events.getByLabel('First day away').fill('2026-11-18');
+  await events.getByLabel('Last day away').fill('2026-11-17');
+  await events.getByRole('button', { name: 'Add event' }).click();
+  await expect(events.getByRole('alert')).toHaveText('The trip has to end after it starts.');
+  await events.getByLabel('Last day away').fill('2026-11-21');
+  await events.getByRole('button', { name: 'Add event' }).click();
+  await expect(events.getByText(/Nov 18–Nov 21/)).toBeVisible();
+
+  // Monday has Strength A and the party: train earlier, or move it to a day that keeps the rules (this week only, on Apply).
+  await page.goto('/train');
+  const party = page.getByRole('note').filter({ hasText: 'Engagement party tonight.' });
+  await expect(party).toBeVisible();
+  const day = party.getByRole('button').first();
+  const dayName = (await day.textContent())!.trim();
+  expect(['Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']).toContain(dayName);
+  await day.click();
+  await expect(page.getByText(`Move Strength A to ${dayName}?`)).toBeVisible();
+  expect((await stored(page)).scheduleHistory ?? []).toEqual([]);
+  await page.getByRole('button', { name: 'Apply' }).click();
+  await expect(page.getByText(`Moved to ${dayName} for this week.`)).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Strength A' })).toHaveCount(0);
+  expect((await stored(page)).scheduleHistory?.length).toBeGreaterThan(0);
+
+  // Thursday is during the trip: switch to no equipment for those dates.
+  await page.goto('/train');
+  await page.getByRole('button', { name: /^Thursday/ }).click();
+  await expect(page.getByText('Trip: away until Nov 21.')).toBeVisible();
+  await page.getByRole('button', { name: 'No equipment' }).click();
+  await expect(page.getByText('Workouts use no equipment until Nov 21.').first()).toBeVisible();
+  expect((await stored(page)).profile?.equipmentOverrides).toEqual([{ from: '2026-11-19', to: '2026-11-21', equipment: 'bodyweight' }]);
+
+  // Saving Settings keeps events and equipment changes (the form doesn't cover them).
+  await page.goto('/settings');
+  await page.getByLabel('First name or nickname (optional)').fill('Sam');
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  const s = await stored(page);
+  expect(s.profile?.events?.map((e) => e.kind)).toEqual(['party', 'travel']);
+  expect(s.profile?.equipmentOverrides).toHaveLength(1);
+  con.expectClean();
+});

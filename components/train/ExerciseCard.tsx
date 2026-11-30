@@ -55,7 +55,10 @@ export function ExerciseCard({
             {p.focus && <span className="sr-only">(focus muscle)</span>}
             <Chevron open={open} size={16} />
           </button>
-          <span className={`rx${p.changed ? ' changed' : ''}`}>{p.rx}</span>
+          <span className={`rx${p.changed ? ' changed' : ''}`}>
+            {p.group && <span className="grp-tag">{p.group.label}{p.group.index}</span>}
+            {p.rx}
+          </span>
           {ex.note && <span className="tiny muted" style={{ fontSize: 13 }}>{ex.note}</span>}
         </div>
         {ex.loaded ? (

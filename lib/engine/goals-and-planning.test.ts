@@ -253,3 +253,132 @@ describe('deficit sizing (what "Why these calories?" explains)', () => {
     expect(calorieFloor({ sex: 'female' }, 1350)).toBe(1350);
   });
 });
+
+describe('the women’s default: 5 workout days, 30-minute sessions, 2 rest days', () => {
+  const base = { goals: ['tone'] as const, experience: 'some' as const, weeksToWedding: 30, activities: [] as Activity[], equipment: 'home_db' as const, focusAreas: [], sex: 'female' as const };
+  const restDays = (strength: number, acts: Activity[], cardio: Activity | null) => {
+    const t = defaultWeekTemplate(strength, [...acts, ...(cardio ? [cardio] : [])], 'home_db', []);
+    return t.days.filter((d) => !d.some((s) => s.kind === 'strength' || (s.kind === 'activity' && s.type !== 'walk') || (s.kind === 'activity' && s.activityId === EASY_CARDIO_ID))).length;
+  };
+
+  it('fills the week to 5 workout days with strength, counting Pilates, runs and other workouts', () => {
+    const r = recommendWeek({ ...base, goals: ['tone'] });
+    expect(r).toMatchObject({ strengthDays: 5, sessionMinutes: 30, cardio: null });
+    const pilates: Activity[] = [{ id: 'p', type: 'pilates', label: 'Reformer', days: [1, 5] }];
+    const r2 = recommendWeek({ ...base, goals: ['tone'], activities: pilates });
+    expect(r2.strengthDays).toBe(3);
+    expect(restDays(r2.strengthDays, pilates, r2.cardio)).toBe(2);
+    // Walks don't count as workouts.
+    const walk: Activity[] = [{ id: 'w', type: 'walk', label: 'Walk', days: [0, 1, 2, 3, 4, 5, 6] }];
+    expect(recommendWeek({ ...base, goals: ['tone'], activities: walk }).strengthDays).toBe(5);
+  });
+
+  it('keeps new lifters on full-body days and fills the rest with easy cardio', () => {
+    const r = recommendWeek({ ...base, goals: ['tone'], experience: 'new' });
+    expect(r.strengthDays).toBe(3);
+    expect(r.cardio?.days).toHaveLength(2);
+    expect(r.cardio?.minutes).toBe(30);
+    expect(restDays(r.strengthDays, [], r.cardio)).toBe(2);
+  });
+
+  it('stops at 4 strength days from 65, and at 2 with under a month to go', () => {
+    const older = recommendWeek({ ...base, goals: ['tone'], age: 70 });
+    expect(older.strengthDays).toBe(4);
+    expect(restDays(older.strengthDays, [], older.cardio)).toBe(2);
+    expect(recommendWeek({ ...base, goals: ['tone'], weeksToWedding: 3 }).strengthDays).toBe(2);
+  });
+
+  it('never picks a week that breaks the recovery rules, and keeps at least 2 strength days', () => {
+    const runs: Activity[] = [
+      { id: 'r', type: 'run', label: 'Run', days: [1, 3] },
+      { id: 'c', type: 'classes', label: 'Spin', days: [5] },
+    ];
+    const r = recommendWeek({ ...base, goals: ['tone'], activities: runs });
+    const t = defaultWeekTemplate(r.strengthDays, [...runs, ...(r.cardio ? [r.cardio] : [])], 'home_db', []);
+    expect(validateTemplate(t, 'home_db', []).filter((w) => w.severity === 'rule')).toEqual([]);
+    expect(restDays(r.strengthDays, runs, r.cardio)).toBeGreaterThanOrEqual(2);
+    const busy: Activity[] = [{ id: 'x', type: 'pilates', label: 'Pilates', days: [0, 1, 2, 3, 4, 5] }];
+    expect(recommendWeek({ ...base, goals: ['tone'], activities: busy }).strengthDays).toBe(2);
+  });
+
+  it('leaves men on the usual rules', () => {
+    expect(recommendWeek({ ...base, goals: ['tone'], sex: 'male' })).toMatchObject({ strengthDays: 3 });
+    expect(recommendWeek({ ...base, goals: ['tone'], sex: 'male' }).sessionMinutes).toBeUndefined();
+  });
+});
+
+describe('supersets and circuits in women’s 30-minute sessions', () => {
+  const ctx = { phase: 'strength' as const, goals: ['tone' as const], experience: 'some' as const, focusAreas: [], recovery: false, taper: false };
+
+  it('groups only women’s 30-minute sessions', () => {
+    expect(buildWorkout('R', 'home_db', 30, { ...ctx, sex: 'female' }).some((e) => e.group)).toBe(true);
+    expect(buildWorkout('R', 'home_db', 30, { ...ctx, sex: 'male' }).some((e) => e.group)).toBe(false);
+    expect(buildWorkout('R', 'home_db', 45, { ...ctx, sex: 'female' }).some((e) => e.group)).toBe(false);
+  });
+
+  it('fits more exercises in: a pull day has at least 4 exercises, in about 30–35 minutes', () => {
+    for (const phase of ['foundation', 'strength', 'shape', 'maintain'] as const) {
+      for (const key of ['U', 'L', 'P', 'R', 'G', 'A', 'B', 'C'] as const) {
+        const w = buildWorkout(key, 'home_db', 30, { ...ctx, phase, sex: 'female' });
+        expect(w.length).toBeGreaterThanOrEqual(4);
+        expect(sessionMinutes(w)).toBeLessThanOrEqual(35);
+        const straight = buildWorkout(key, 'home_db', 30, { ...ctx, phase, sex: 'unspecified' });
+        expect(w.length).toBeGreaterThanOrEqual(straight.length);
+      }
+    }
+  });
+
+  it('pairs main lifts only with moves that don’t tire the same muscles first, and rests after the round', () => {
+    const w = buildWorkout('U', 'home_db', 30, { ...ctx, sex: 'female' });
+    const a = w.filter((e) => e.group?.label === 'A');
+    expect(a.map((e) => e.exercise.pattern)).toEqual(['hpush', 'hpull']);
+    // The last of a group carries the round's rest: the longest any of them needs.
+    expect(a[1].restMax).toBe(Math.max(...a.map((e) => e.restMax)));
+    const legs = buildWorkout('L', 'home_db', 30, { ...ctx, sex: 'female' });
+    const pair = legs.filter((e) => e.group?.label === 'A').map((e) => e.exercise.pattern);
+    expect(pair).toEqual(['squat', 'hinge']);
+  });
+
+  it('times a group as rounds: one set of each, then one rest', () => {
+    const w = buildWorkout('U', 'home_db', 30, { ...ctx, sex: 'female' });
+    const plain = w.map(({ group: _g, ...e }) => (void _g, e));
+    expect(sessionMinutes(w)).toBeLessThan(sessionMinutes(plain));
+  });
+});
+
+describe('30-second cardio finishers', () => {
+  const ctx = { phase: 'strength' as const, goals: ['tone' as const], experience: 'some' as const, focusAreas: [], recovery: false, taper: false, sex: 'female' as const };
+  const finishers = (w: ReturnType<typeof buildWorkout>) => [...new Map(w.filter((e) => e.group).map((e) => [e.group!.label, e.group!.finisher])).values()];
+
+  it('end every superset and circuit, and count toward the session’s time', () => {
+    const w = buildWorkout('U', 'home_db', 30, ctx);
+    const f = finishers(w);
+    expect(f.length).toBeGreaterThan(0);
+    expect(f.every((x) => x?.seconds === 30)).toBe(true);
+    expect(f[0]?.name).toBe('Jumping jacks');
+    const without = w.map((e) => (e.group ? { ...e, group: { ...e.group, finisher: undefined } } : e));
+    expect(sessionMinutes(w) - sessionMinutes(without)).toBeCloseTo(f.length * 0.75);
+    expect(sessionMinutes(w)).toBeLessThanOrEqual(35);
+  });
+
+  it('never jump when low impact is needed, and skip lighter weeks', () => {
+    expect(finishers(buildWorkout('U', 'home_db', 30, { ...ctx, lowImpact: true })).map((x) => x?.name)).not.toContain('Jumping jacks');
+    expect(finishers(buildWorkout('U', 'home_db', 30, { ...ctx, recovery: true })).every((x) => !x)).toBe(true);
+    expect(finishers(buildWorkout('U', 'home_db', 30, { ...ctx, taper: true })).every((x) => !x)).toBe(true);
+  });
+
+  it('are low impact in pregnancy, from 65 and at a BMI of 30 or more', () => {
+    const at = (p: Partial<typeof PROTOTYPE_USER>) => {
+      const plan = buildPlan({ ...PROTOTYPE_USER, sessionMinutes: 30, ...p });
+      for (let i = 0; i < 28; i++) {
+        const d = dayPlan(plan, null, addDays('2027-03-01', i));
+        const s = d.sessions.find((x) => x.kind === 'strength');
+        if (s?.kind === 'strength' && !d.recovery) return s.exercises.find((e) => e.group?.finisher)?.group?.finisher?.name;
+      }
+    };
+    expect(at({})).toBe('Jumping jacks');
+    expect(at({ age: 66 })).toBe('Step jacks');
+    expect(at({ weightKg: 85 })).toBe('Step jacks');
+    expect(at({ safety: { pregnantOrPostpartum: true, edHistory: false, medicalCondition: false } })).toBe('Step jacks');
+  });
+});

@@ -82,6 +82,20 @@ export interface Profile {
   exerciseSwaps?: Record<string, string>;
   /** Different equipment for a stretch of dates (e.g. a hotel gym while travelling). */
   equipmentOverrides?: EquipmentOverride[];
+  /** Wedding-season dates the plan works around: parties, tastings, trips, extra fittings. Stay on the device. */
+  events?: WeddingEvent[];
+}
+
+export const EVENT_KINDS = ['fitting', 'party', 'tasting', 'travel', 'rehearsal', 'other'] as const;
+export type EventKind = (typeof EVENT_KINDS)[number];
+
+export interface WeddingEvent {
+  id: string;
+  kind: EventKind;
+  date: string;
+  /** Travel only: the last day away. */
+  endDate?: string;
+  label?: string;
 }
 
 export interface EquipmentOverride {

@@ -30,7 +30,9 @@ export type AnalyticsEvent =
   | 'plan_code_copied'
   | 'coach'
   | 'setup_describe'
-  | 'explain_opened';
+  | 'explain_opened'
+  | 'wedding_event_added'
+  | 'wedding_event_action';
 
 type Props = Record<string, string | number | boolean | string[]>;
 

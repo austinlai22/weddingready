@@ -222,7 +222,7 @@ function weekCheck(p: Pick<Profile, 'strengthDays' | 'activities' | 'equipment' 
 }
 
 const SPLIT_RULES =
-  '2–3 strength days are full body: never back to back, with an easy day (rest, walk, yoga or Pilates) between them. 4 days is upper/lower and 5 days is upper, lower, push, pull, legs; those may run back to back, but never the same main lifts two days running, and the week keeps at least one easy day. Runs, rides, classes and sports are kept off strength days where possible.';
+  '2–3 strength days are full body: never back to back, with an easy day (rest, walk, yoga or Pilates) between them. 4 days is upper/lower and 5 days is upper, lower, push, pull, legs; those may run back to back, but never the same main lifts two days running, and the week keeps at least one easy day. Runs, rides, workout classes and sports are kept off strength days where possible.';
 
 // ---------- build_plan ----------
 
@@ -341,6 +341,7 @@ export function getWorkout(input: TrainingInput & { date?: string }, today: stri
               main_lift: e.main,
               focus_muscle: e.focus,
               rest_seconds: `${e.restMin}–${e.restMax}`,
+              ...(e.group ? { superset: `${e.group.label}${e.group.index}`, superset_note: `${e.group.kind === 'circuit' ? 'Circuit' : 'Superset'} ${e.group.label}: one set of each, back to back, then rest${e.group.finisher ? `; after the last round, ${e.group.finisher.seconds} sec of ${e.group.finisher.name.toLowerCase()}` : ''}` } : {}),
               how_to: e.exercise.cues,
             })),
             weights: s.weightTip,
@@ -450,7 +451,7 @@ export function nutritionTargets(input: NutritionInput) {
       'Activity factor from job, daily walking and weekly sessions, capped at 1.75. Shown as a ±7.5% range because estimates can be off by 10% or more.',
       'Fat loss: 15% below maintenance; with a goal weight and date, sized to reach it allowing for adaptation, up to 20%. Always capped at 0.75% of body weight a week (0.5% from age 65, to protect muscle and bone) and never below resting needs (or 1,200 kcal; 1,500 for men).',
       'Protein 1.6–2.0 g per kg (at BMI 30+, per kg of the weight at BMI 27). Fat 25–30% of calories, at least 0.6 g/kg. Carbs are the rest.',
-      'Calories go back to maintenance once the Maintain phase starts (two weeks before the fitting).',
+      'Calories go back to maintenance once the Maintain phase starts (at least two weeks before the fitting).',
     ],
     notes,
     disclaimer: DISCLAIMER,

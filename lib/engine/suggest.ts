@@ -105,5 +105,5 @@ export function suggestWeekFix(p: WeekInputs): WeekSuggestion | null {
       };
     }
   }
-  return { kind: 'lighter', text: 'Your week is packed. If you can, make one of your classes or runs a walk or yoga session, so your strength days get an easy day between them.' };
+  return { kind: 'lighter', text: 'Your week is packed. If you can, make one of your workout classes or runs a walk or yoga session, so your strength days get an easy day between them.' };
 }

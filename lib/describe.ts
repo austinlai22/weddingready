@@ -165,7 +165,7 @@ export function normalizeSetup(m: SetupModelOutput, today: string, text: string)
   return out;
 }
 
-const TYPE_LABEL: Record<ActivityType, string> = { walk: 'Walk', run: 'Run', pilates: 'Pilates', yoga: 'Yoga', cycling: 'Cycling', classes: 'Class', sports: 'Sports', other: 'Activity' };
+const TYPE_LABEL: Record<ActivityType, string> = { walk: 'Walk', run: 'Run', pilates: 'Pilates', yoga: 'Yoga', cycling: 'Cycling', classes: 'Workout class', sports: 'Sports', other: 'Activity' };
 const GOAL_LABEL: Record<Goal, string> = { tone: 'tone', strength: 'strength', lose_fat: 'lose fat', maintain: 'maintain' };
 const EQUIPMENT_LABEL: Record<Equipment, string> = { home_db: 'dumbbells at home', gym: 'a gym', bodyweight: 'no equipment' };
 const JOB_LABEL: Record<Job, string> = { sitting: 'mostly sitting', mixed: 'a mix of sitting and moving', on_feet: 'on your feet' };

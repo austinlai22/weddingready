@@ -107,11 +107,11 @@ export default function HowItWorks() {
           <div className="mt-10">
             <Facts
               items={[
-                { icon: 'rest', title: 'Hard days stay apart', body: 'Runs, rides, classes and sports are kept off strength days.' },
+                { icon: 'rest', title: 'Hard days stay apart', body: 'Runs, rides, workout classes and sports are kept off strength days.' },
                 { icon: 'alert', title: 'Too full? It says so', body: 'You get a suggested fix, like moving a class or one fewer strength day.' },
                 { icon: 'move', title: 'Change anything', body: 'Drag sessions to other days. It warns you if recovery gets short.' },
                 { icon: 'list', title: 'Not sure? It chooses', body: 'From your goals and experience: strength days, plus easy cardio if you need it. It says why.' },
-                { icon: 'timer', title: 'Men and women', body: 'The same training principles. Women rest a little less between accessory sets; men a little more on main lifts. No cycle-syncing: the evidence doesn’t support it, so train by feel.' },
+                { icon: 'timer', title: 'Men and women', body: 'The same training principles. Women rest a little less between accessory sets; men a little more on main lifts. Women start from a default of 5 workout days a week with 30–35 minute sessions built from supersets and circuits, a choice for busy weeks that’s easy to change. No cycle-syncing: the evidence doesn’t support it, so train by feel.' },
               ]}
             />
           </div>

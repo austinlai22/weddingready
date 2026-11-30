@@ -1,3 +1,5 @@
+import { buildTimeline, weeksToWedding } from './engine/phases';
+import { WOMEN_SESSION_MINUTES, womensStrengthDays } from './engine/recommend';
 import { addDays, isISODate, nextMonday } from './engine/dates';
 import { defaultNutritionMode, isAdult, loseFatBlockedReason, MIN_AGE, targetWeightAllowed } from './engine/guardrails';
 import { bmi } from './engine/nutrition';
@@ -27,6 +29,8 @@ export interface Draft {
   equipment: Equipment;
   experience: Experience;
   sessionMinutes: 30 | 45 | 60;
+  /** Set once the person picks strength days or session length themselves; until then defaults follow (see withWeekDefault). */
+  weekTouched: boolean;
   activities: Activity[];
   job: Job | '';
   walkMinutes: string;
@@ -71,6 +75,7 @@ export function emptyDraft(units: Units = defaultUnits()): Draft {
     equipment: 'home_db',
     experience: 'some',
     sessionMinutes: 45,
+    weekTouched: false,
     activities: [],
     job: '',
     walkMinutes: '',
@@ -161,6 +166,7 @@ export function draftFromHandoff(h: PlanHandoff, units: Units = defaultUnits()):
     equipment: h.equipment,
     experience: h.experience,
     sessionMinutes: h.sessionMinutes,
+    weekTouched: true,
     activities: h.activities,
   };
 }
@@ -187,6 +193,7 @@ export function draftFromProfile(p: Profile): Draft {
     equipment: p.equipment,
     experience: p.experience,
     sessionMinutes: p.sessionMinutes,
+    weekTouched: true,
     activities: p.activities,
     job: p.job,
     walkMinutes: p.dailyWalkMinutes != null ? String(p.dailyWalkMinutes) : '',
@@ -207,7 +214,7 @@ export function draftFromProfile(p: Profile): Draft {
 // Setup screens. Each groups several question sets (SPEC §5 steps, listed in
 // `checks`) so the flow is 5 short screens plus the plan summary.
 export const SETUP_SCREENS = [
-  { title: 'Let’s get you wedding ready.', intro: 'A free plan that works back from your wedding date and tells you what to do each day. About 2 minutes.', checks: [2] },
+  { title: 'Let’s get you wedding ready.', intro: 'A free plan that works back from your fitting and your wedding, and tells you what to do each day. About 2 minutes.', checks: [2] },
   { title: 'About you', intro: 'For your protein and energy estimates. It stays on this device.', checks: [3] },
   { title: 'Your goals', intro: 'What you’re wearing picks your focus muscles. Change them if you like.', checks: [4, 5, 6] },
   { title: 'Your week', intro: 'We’ll fit strength training around what you already do.', checks: [7, 8, 9] },
@@ -375,10 +382,43 @@ export const ACTIVITY_DEFAULT_LABEL: Record<ActivityType, string> = {
   pilates: 'Pilates',
   yoga: 'Yoga',
   cycling: 'Cycling',
-  classes: 'Class',
+  classes: 'Workout class',
   sports: 'Sports',
   other: '',
 };
+
+/**
+ * When the plan starts holding steady (Maintain), for the dates as entered so far.
+ * Phase placement doesn't depend on goals, so this is exact before goals are chosen.
+ */
+export function steadyFrom(startDate: string, weddingDate: string, fittingDate: string): { date: string; constrained: boolean } | null {
+  if (!isISODate(startDate) || !isISODate(weddingDate) || startDate > weddingDate) return null;
+  const fitting = isISODate(fittingDate) && fittingDate < weddingDate ? fittingDate : undefined;
+  const t = buildTimeline(startDate, weddingDate, [], fitting);
+  if (t.totalWeeks < 4) return null;
+  return { date: t.maintainStartDate, constrained: t.fittingConstrained };
+}
+
+/**
+ * Until the person picks their own week, strength days and session length
+ * follow the defaults: for women, 5 workout days a week (counting what they
+ * already do) with 30-minute sessions; otherwise 3 days of 45 minutes.
+ */
+export function withWeekDefault(d: Draft, today: string): Draft {
+  if (d.weekTouched) return d;
+  if (d.sex !== 'female') return d.strengthDays === 3 && d.sessionMinutes === 45 ? d : { ...d, strengthDays: 3, sessionMinutes: 45 };
+  const weeks = isISODate(d.weddingDate) && d.weddingDate > today ? weeksToWedding(defaultStart(today, d.weddingDate), d.weddingDate) : 26;
+  const { days } = womensStrengthDays({
+    goals: d.goals.length ? d.goals : ['tone'],
+    experience: d.experience,
+    weeksToWedding: weeks,
+    activities: d.activities,
+    age: Number.isFinite(Number(d.age)) && d.age.trim() ? Number(d.age) : undefined,
+    equipment: d.equipment,
+    focusAreas: d.focusAreas,
+  });
+  return d.strengthDays === days && d.sessionMinutes === WOMEN_SESSION_MINUTES ? d : { ...d, strengthDays: days, sessionMinutes: WOMEN_SESSION_MINUTES };
+}
 
 export function maxFittingDate(weddingDate: string): string {
   return isISODate(weddingDate) ? addDays(weddingDate, -1) : '';

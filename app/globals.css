@@ -141,6 +141,15 @@
 .focus-dot { width: 9px; height: 9px; border-radius: 999px; background: var(--color-rose); display: inline-block; flex: none; }
 .rx { font-size: 15px; font-weight: 500; color: var(--color-muted); }
 .rx.changed { font-weight: 700; color: var(--color-rose); }
+.grp-tag { display: inline-block; margin-right: 8px; padding: 1px 7px; border-radius: 6px; background: var(--color-plum); color: var(--color-ground); font-size: 12px; font-weight: 700; letter-spacing: 0.02em; vertical-align: 1px; }
+.ex-group { display: flex; flex-direction: column; gap: 10px; padding-left: 12px; border-left: 3px solid var(--color-rose); }
+.ex-group-head { display: flex; flex-direction: column; gap: 2px; }
+.ex-group-head .t { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-rose-dark); }
+.ex-group-head .s { font-size: 14px; color: var(--color-muted); }
+.finisher { display: flex; flex-direction: column; gap: 2px; background: var(--color-plum); color: var(--color-ground); border-radius: 16px; padding: 14px 16px; }
+.finisher .t { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-gold); }
+.finisher .n { font-size: 16px; font-weight: 700; }
+.finisher .s { font-size: 14px; color: var(--color-on-plum); }
 .weight { display: flex; align-items: center; gap: 6px; flex: none; background: var(--color-ground); border: 1px solid var(--color-line); border-radius: 12px; padding: 6px 10px; min-height: 44px; box-sizing: border-box; }
 .weight input { width: 56px; border: 0; background: transparent; font-size: 18px; font-weight: 700; color: var(--color-ink); text-align: right; outline-offset: 4px; }
 .weight span { font-size: 13px; font-weight: 600; color: var(--color-muted); }
@@ -200,6 +209,32 @@
 .mini-tile { background: var(--color-plum); border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
 .mini-tile .v { font-size: 18px; font-weight: 700; color: var(--color-ground); }
 .mini-tile .k { font-size: 12px; color: var(--color-on-plum-2); }
+.why-taper { background: repeating-linear-gradient(135deg, rgba(59, 31, 46, 0.22) 0 3px, transparent 3px 7px); }
+.fit-note { background: var(--color-rose-tint); border-radius: 14px; padding: 12px 16px; font-size: 15px; line-height: 1.45; color: var(--color-ink); }
+.fit-note strong { color: var(--color-rose-dark); }
+
+/* ---------- Wedding events ---------- */
+.row-gap { display: flex; flex-wrap: wrap; gap: 8px; }
+.ev-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.ev-row { display: flex; align-items: center; gap: 12px; padding: 6px 0; border-top: 1px solid var(--color-rule); }
+.ev-row:first-child { border-top: 0; }
+.ev-text { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ev-text .t { font-size: 15px; font-weight: 600; color: var(--color-ink); }
+.ev-text .s { font-size: 13px; color: var(--color-muted); }
+.ev-dot { width: 12px; height: 12px; border-radius: 999px; flex: none; }
+.ev-fitting { background: var(--color-rose); }
+.ev-party { background: var(--color-plum); }
+.ev-rehearsal { background: var(--color-plum-line); }
+.ev-tasting { background: var(--color-gold); }
+.ev-travel { background: var(--color-check); }
+.ev-other { background: var(--color-muted); }
+.tl-events { position: relative; height: 12px; margin-top: -4px; }
+.tl-events .ev-dot { position: absolute; top: 0; width: 10px; height: 10px; border: 2px solid var(--color-ground); box-sizing: content-box; }
+.ev-dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.ev-banner { display: flex; flex-direction: column; gap: 10px; }
+.ev-banner .row-gap .btn-ghost { min-height: 44px; }
+.ev-moves { margin: 0; padding-left: 18px; font-size: 15px; line-height: 1.6; }
+
 /* ---------- Explain this ---------- */
 .why { display: flex; flex-direction: column; gap: 10px; }
 .why-btns { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -312,3 +347,4 @@
 .faq summary { list-style: none; }
 .faq summary::-webkit-details-marker { display: none; }
 .faq details[open] .faq-plus { transform: rotate(45deg); }
+

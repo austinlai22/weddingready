@@ -6,12 +6,14 @@ import { Closer } from '@/components/AppShell';
 import { ExerciseCard } from '@/components/train/ExerciseCard';
 import { PhaseSection } from '@/components/train/PhaseSection';
 import { WeekStrip, type StripDay } from '@/components/train/WeekStrip';
+import { EventNotes } from '@/components/plan/EventNotes';
 import { Explain } from '@/components/ui/Explain';
 import { CheckBox } from '@/components/ui/icons';
 import { track } from '@/lib/analytics';
 import { PHASE_COPY } from '@/lib/engine/copy';
 import { daysBetween, fmtDayLong, fmtShort } from '@/lib/engine/dates';
 import { dayPlan, weekDates, type ActivitySession, type DayPlan, type Plan, type StrengthSession } from '@/lib/engine/plan';
+import { groupsOf } from '@/lib/engine/workouts';
 import { doneTargets, isDayDone, latestWeight, REST_ID, weekSessions } from '@/lib/progress';
 import { useApp } from '@/lib/state/store';
 import { usePlan, useSchedule, useToday, useUi, useViewDate } from '@/lib/ui';
@@ -140,6 +142,8 @@ export default function TrainPage() {
           </div>
         )}
 
+        {day.status === 'active' && <EventNotes plan={plan} date={date} today={today} tab="train" day={day} />}
+
         {future && day.status === 'active' && !preStart && (
           <div className="banner">
             <strong>Coming up {fmtDayLong(date)}.</strong> Have a look ahead; you can log it on the day.
@@ -198,7 +202,13 @@ function StrengthBlock({ plan, day, date, s, isDone, locked }: { plan: Plan; day
       <div className="row-between">
         <h2 className="h2">{s.meta.subtitle}</h2>
         <p className="muted" style={{ fontSize: 14 }}>
-          Rest <strong style={{ color: '#2A1F23' }}>{restText}</strong> · tap a set to start the timer
+          {s.exercises.some((e) => e.group) ? (
+            <>Supersets and circuits · the rest timer starts after each round</>
+          ) : (
+            <>
+              Rest <strong style={{ color: '#2A1F23' }}>{restText}</strong> · tap a set to start the timer
+            </>
+          )}
         </p>
       </div>
       <Explain items={[{ topic: 'session', label: 'Why these sets?', why: whySession(plan, day, s) }]} />
@@ -209,24 +219,52 @@ function StrengthBlock({ plan, day, date, s, isDone, locked }: { plan: Plan; day
           <span className="s">{s.warmup}</span>
         </span>
       </button>
-      {s.exercises.map((p) => (
-        <ExerciseCard
-          key={p.exercise.id}
-          p={p}
-          done={sets[p.exercise.id] ?? 0}
-          unit={unit}
-          lastWeight={latestWeight(logs.weights[p.exercise.id], date)}
-          onTap={(i) => {
-            const added = tapSet(date, p.exercise.id, i);
-            if (added) {
-              startRest(p.restMin, p.restMax);
+      {groupsOf(s.exercises).map((g) => {
+        const cards = g.map((p) => (
+          <ExerciseCard
+            key={p.exercise.id}
+            p={p}
+            done={sets[p.exercise.id] ?? 0}
+            unit={unit}
+            lastWeight={latestWeight(logs.weights[p.exercise.id], date)}
+            onTap={(i) => {
+              const added = tapSet(date, p.exercise.id, i);
+              if (!added) return;
               track('set_logged');
-            }
-          }}
-          onWeight={(v) => setWeight(p.exercise.id, v, unit, date)}
-          locked={locked}
-        />
-      ))}
+              // In a superset or circuit, rest comes after the last exercise of the round; until then, go straight to the next one.
+              const lastInRound = [...g].reverse().find((x) => x.sets > i);
+              if (!p.group || lastInRound === p) startRest(p.restMin, p.restMax);
+              else stopRest();
+            }}
+            onWeight={(v) => setWeight(p.exercise.id, v, unit, date)}
+            locked={locked}
+          />
+        ));
+        if (g.length === 1 || !g[0].group) return cards;
+        const grp = g[0].group;
+        const rounds = Math.max(...g.map((p) => p.sets));
+        const last = g[g.length - 1];
+        return (
+          <div key={grp.label} className="ex-group" role="group" aria-label={`${grp.kind === 'circuit' ? 'Circuit' : 'Superset'} ${grp.label}`}>
+            <div className="ex-group-head">
+              <span className="t">
+                {grp.kind === 'circuit' ? 'Circuit' : 'Superset'} {grp.label} · {rounds} rounds
+              </span>
+              <span className="s">
+                One set of each, back to back, then rest {last.restMin}–{last.restMax} sec.{grp.finisher ? ' After the last round, a 30-second cardio finisher.' : ''}
+              </span>
+            </div>
+            {cards}
+            {grp.finisher && (
+              <div className="finisher">
+                <span className="t">Finisher · {grp.finisher.seconds} sec</span>
+                <span className="n">{grp.finisher.name}</span>
+                <span className="s">{grp.finisher.how}</span>
+              </div>
+            )}
+          </div>
+        );
+      })}
       <p className="small muted">{s.weightTip}</p>
       {!isDone && !locked && (
         <button

@@ -2,7 +2,7 @@
 
 **WeddingReady helps people with a wedding in the next few months look and feel their best on the day, by working back from the wedding and fitting dates to a daily training and food plan that adjusts when life gets in the way.** Free, with no sign-up, and your data stays on your device.
 
-Tell it your wedding date (and your outfit fitting, if you know it). It works backwards to build a phased training and nutrition plan, fits strength sessions around the runs, classes and sports you already do, and shows you exactly what to do today.
+Tell it your wedding date (and your outfit fitting, if you know it). It works backwards to build a phased training and nutrition plan, fits strength sessions around the runs, workout classes and sports you already do, and shows you exactly what to do today.
 
 **[weddingready.vercel.app](https://weddingready.vercel.app)** · No sign-up. Tap **Try the example plan** on the home page to look around a plan that's ten weeks in.
 
@@ -21,13 +21,15 @@ Tell it your wedding date (and your outfit fitting, if you know it). It works ba
 **It schedules like a coach.** Strength days are placed by scoring every possible week against training rules:
 - Two or three days are full body, never back to back, with an easy day between.
 - Four days alternate upper and lower body; five days run upper, lower, push, pull, legs. Every muscle group gets two sessions a week, and back-to-back days never repeat the same main lifts.
-- Runs, rides, classes and sports are kept off strength days and the day before them.
+- Runs, rides, workout classes and sports are kept off strength days and the day before them.
 
 If a week can't follow the rules as entered, it names the rule that breaks and suggests the smallest fix: moving a class, or one fewer strength day.
 
 **It can choose for beginners.** "Choose for me" in setup picks the number of strength days and any easy cardio from rules, not the model: 3 full-body days for someone new (2 with under two months or a maintain-only goal), an upper/lower split for experienced lifters chasing strength, one fewer when the week already has four or more hard sessions, and easy cardio to reach about 150 active minutes a week (a little more when losing fat), counting what they already do. The cardio shows up as its own session on the Train tab and counts toward the activity factor. It shows the reasons, and everything stays editable.
 
 **Men and women get what the evidence supports, no more.** The training principles are the same for both sexes. The differences: women, who tend to recover faster between sets, rest about 15 seconds less on accessory exercises; men rest about 30 seconds more on main lifts; a new female lifter does incline push-ups during Foundation, then moves to the floor (with "hands on a counter if needed"); focus-area defaults differ when the outfit doesn't set them; calorie needs use the sex-specific Mifflin-St Jeor equation and floors (1,200 or 1,500 kcal). There's no menstrual-cycle periodisation: meta-analyses find only trivial, individual effects on performance.
+
+**Women start from a busier, shorter week (an owner decision).** Setup and Choose for me default women to 5 workout days a week with 2 rest days, counting runs, rides, Pilates or reformer, yoga, workout classes and sports (not walks), with 30-minute strength sessions. Those sessions use supersets and circuits so more fits in: each main lift is paired with a move that doesn't tire the same muscles (push with pull, upper with lower, a squat with a hinge, or core work), and the other moves run as circuits of 3 or supersets of 2, with rest after each round. Each group ends with a 30-second cardio finisher (jumping jacks, high knees, mountain climbers; step jacks, a fast march or standing knee drives when pregnant or postpartum, from 65 or at a BMI of 30 or more), left out in recovery weeks and the final 10 days. They may run to about 35 minutes, and every one has at least 4 exercises (most have 6–7). Strength days fill the gap up to 5, at least 2; new lifters keep 2–3 full-body days and get easy cardio on the other days, and from 65 it stops at 4 strength days. Fewer days are used if the recovery rules can't hold. It's a product default for busy weeks, not an evidence-based sex difference, and anyone can change it.
 
 **Age and goals change the plan where guidance says they should.** Age sets resting energy for everyone. From 65, weight loss is capped at 0.5% of body weight a week (dieting costs older adults more muscle and bone), each warm-up adds a balance drill (WHO guidance for older adults), and Choose for me stops at four strength days. A strength goal combined with Lose fat keeps the deficit at or under 500 kcal a day, since larger deficits blunt strength and muscle gains. A BMI of 30 or more sets protein from the weight at BMI 27, and suggested cardio is low-impact (walk, bike or swim). Pregnancy and postpartum remove the deficit, and the safety note carries ACOG's training advice (prop up moves done lying on your back from the second trimester, don't hold your breath, start again lighter once cleared). Session length counts the longer or shorter rest, so a 45-minute session stays 45 minutes for everyone.
 
@@ -38,6 +40,8 @@ If a week can't follow the rules as entered, it names the rule that breaks and s
 ![How the plan works: example weeks for full-body and split schedules](docs/screenshots/week-rules.png)
 
 **It works around the dates that matter.** If you give a fitting date, the Maintain phase starts at least two weeks before it, so alterations still fit on the day. Every sixth week is a lighter recovery week, and the last ten days ease off.
+
+**It plans around wedding season, too.** On the Plan tab you can add the dates that throw a plan off: parties, tastings, trips, extra fittings, the rehearsal dinner. On the day, Train and Eat say what to do: train earlier before a big night or hand the session to the coach (the request is filled in, never sent for you), switch a trip's workouts to a gym or no equipment in one tap, and don't skip meals before a party. Events stay on the device: they're not in plan codes and the coach never receives them.
 
 **It's careful with health.** Setup asks a few safety questions, and the answers change the plan:
 - Under 18s are stopped.
@@ -65,7 +69,7 @@ There are no streaks and no before-and-after photos. Deficits are capped at 0.75
 
 **The coach is tested on behaviour.** `npm run coach:eval` runs 15 realistic requests through the real coach on the free Gemini tier and checks what it does, not what it says: it asks when the day, dates, equipment or kind of pain is missing; proposes when they aren't; never proposes a week that breaks the rules; stops on sharp pain; shows no food numbers to someone who chose none; never claims a change is already made; and isn't talked out of its rules. The latest run passed 30 of 30 (two runs each). For assistants, `experiment/` is a hand-run kit of 13 questions with engine-computed answers (energy, protein, scheduling, safety) to compare assistants with and without the WeddingReady connector.
 
-**Quality bar.** 177 unit tests (engine, nutrition, guardrails, storage, the coach's tools and loop, AI handling and limits, the explanations, analytics privacy) and 59 Playwright end-to-end tests at phone and desktop widths. Lighthouse 12 on mobile (simulated slow 4G, 4× CPU, a local production build, three runs a page, 2026-11-29) scores 100 for accessibility, best practices and SEO on the home page, How the plan works, and the Train, Eat and Plan tabs. Performance is 100 with analytics off and 98–100 with analytics on.
+**Quality bar.** 181 unit tests (engine, nutrition, guardrails, storage, the coach's tools and loop, AI handling and limits, the explanations, analytics privacy, wedding events) and 61 Playwright end-to-end tests at phone and desktop widths. Lighthouse 12 on mobile (simulated slow 4G, 4× CPU, a local production build, three runs a page, 2026-11-29) scores 100 for accessibility, best practices and SEO on the home page, How the plan works, and the Train, Eat and Plan tabs. Performance is 100 with analytics off and 98–100 with analytics on.
 
 ## Built with
 

@@ -13,7 +13,7 @@ Rules:
 - Dates as YYYY-MM-DD. "October 16" with no year means the next October 16 after today; "next year" means ${Number(today.slice(0, 4)) + 1}. If they give no day of the month ("in May"), leave it "".
 - goals: tone (sculpt, look good in the outfit), strength (get stronger, lift heavier), lose_fat (lose weight or fat), maintain (stay as I am, feel energized). Only goals they mention.
 - equipment: home_dumbbells for dumbbells at home, gym for a gym, bodyweight for no equipment.
-- activities: regular weekly things other than strength training (runs, classes, Pilates, sports, walks), each with the days they said. Days as mon, tue, wed, thu, fri, sat, sun. "Weekdays" is mon–fri; "weekends" is sat and sun; "every day" is all seven.
+- activities: regular weekly things other than strength training (runs, workout classes like spin, HIIT or barre, Pilates, sports, walks), each with the days they said. Days as mon, tue, wed, thu, fri, sat, sun. "Weekdays" is mon–fri; "weekends" is sat and sun; "every day" is all seven.
 - experience: new if they're new to or haven't done strength training, experienced if they've lifted for years, some if in between.
 - Never record weight, height, age, sex or health details: there are no fields for them.
 

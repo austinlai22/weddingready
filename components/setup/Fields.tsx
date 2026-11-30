@@ -1,11 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import { addDays, DAY_ABBR, DAY_NAMES, isISODate } from '@/lib/engine/dates';
+import { addDays, DAY_ABBR, DAY_NAMES, fmtDayLong, isISODate } from '@/lib/engine/dates';
 import { weeksToWedding } from '@/lib/engine/phases';
-import { EASY_CARDIO_ID, recommendWeek } from '@/lib/engine/recommend';
+import { EASY_CARDIO_ID, recommendWeek, WOMEN_WORKOUT_DAYS, workoutDays } from '@/lib/engine/recommend';
 import { ED_HELPLINE, loseFatBlockedReason, MIN_BMI } from '@/lib/engine/guardrails';
-import { ACTIVITY_DEFAULT_LABEL, defaultFocus, defaultStart, draftHeightCm, draftWeightKg, MAX_PLAN_DAYS, maxFittingDate, switchUnits, type Draft } from '@/lib/draft';
+import { ACTIVITY_DEFAULT_LABEL, defaultFocus, defaultStart, draftHeightCm, draftWeightKg, MAX_PLAN_DAYS, maxFittingDate, steadyFrom, switchUnits, type Draft } from '@/lib/draft';
 import { ACTIVITY_TYPES, FOCUS_AREAS, type ActivityType, type FocusArea, type Goal } from '@/lib/types';
 import { CheckBox } from '../ui/icons';
 
@@ -48,7 +48,9 @@ export function NameFields({ d, set }: F) {
   );
 }
 
-export function DateFields({ d, set, today }: F & { today: string }) {
+export function DateFields({ d, set, today, startDate }: F & { today: string; startDate?: string }) {
+  const start = startDate ?? defaultStart(today, d.weddingDate);
+  const steady = d.fittingUnknown || !d.fittingDate ? null : steadyFrom(start, d.weddingDate, d.fittingDate);
   return (
     <div className="stack-12">
       <label className="field">
@@ -56,11 +58,20 @@ export function DateFields({ d, set, today }: F & { today: string }) {
         <input className="input" type="date" value={d.weddingDate} min={today} max={addDays(today, MAX_PLAN_DAYS)} onChange={(e) => set({ weddingDate: e.target.value })} required />
       </label>
       <label className="field">
-        <span>Outfit fitting date (optional)</span>
-        <input className="input" type="date" value={d.fittingUnknown ? '' : d.fittingDate} min={today} max={maxFittingDate(d.weddingDate) || undefined} disabled={d.fittingUnknown} onChange={(e) => set({ fittingDate: e.target.value })} />
+        <span>Outfit fitting date</span>
+        <input className="input" type="date" aria-describedby="fitting-why" value={d.fittingUnknown ? '' : d.fittingDate} min={today} max={maxFittingDate(d.weddingDate) || undefined} disabled={d.fittingUnknown} onChange={(e) => set({ fittingDate: e.target.value })} />
       </label>
-      <Choice on={d.fittingUnknown} onClick={() => set({ fittingUnknown: !d.fittingUnknown, fittingDate: '' })} title="I don’t know yet" sub="You can add it later in Settings." />
-      <p className="small muted">With a fitting date, your plan holds steady from 2 weeks before it, so your size is stable for alterations.</p>
+      <p id="fitting-why" className="small muted">Your dress or suit is altered to fit you at the fitting. The plan holds steady from at least 2 weeks before it, so it still fits on the day.</p>
+      {steady && (
+        <p className="fit-note" role="status">
+          {steady.constrained ? (
+            <>Your fitting is soon, so the plan holds steady from <strong>{fmtDayLong(steady.date)}</strong>, as early as it can.</>
+          ) : (
+            <>Your plan holds steady from <strong>{fmtDayLong(steady.date)}</strong>.</>
+          )}
+        </p>
+      )}
+      <Choice on={d.fittingUnknown} onClick={() => set({ fittingUnknown: !d.fittingUnknown, fittingDate: '' })} title="I don’t know yet" sub="Add it later in Settings. Until then, the plan holds steady for the last few weeks." />
     </div>
   );
 }
@@ -184,7 +195,8 @@ export function FocusFields({ d, set }: F) {
 export function TrainingFields({ d, set }: F) {
   return (
     <div className="stack-12">
-      <Pills label="Strength days per week" value={d.strengthDays} options={[2, 3, 4, 5].map((n) => ({ v: n as 2 | 3 | 4 | 5, label: String(n) }))} onChange={(v) => set({ strengthDays: v })} />
+      <Pills label="Strength days per week" value={d.strengthDays} options={[2, 3, 4, 5].map((n) => ({ v: n as 2 | 3 | 4 | 5, label: String(n) }))} onChange={(v) => set({ strengthDays: v, weekTouched: true })} />
+      {d.sex === 'female' && !d.weekTouched && <WomensDefaultNote d={d} />}
       <div className="field">
         <span>Equipment</span>
         <div className="choice-grid" role="radiogroup" aria-label="Equipment">
@@ -193,12 +205,33 @@ export function TrainingFields({ d, set }: F) {
           <Choice role="radio" on={d.equipment === 'bodyweight'} onClick={() => set({ equipment: 'bodyweight' })} title="Bodyweight only" />
         </div>
       </div>
-      <Pills label="Session length" value={d.sessionMinutes} options={[30, 45, 60].map((n) => ({ v: n as 30 | 45 | 60, label: `${n} min` }))} onChange={(v) => set({ sessionMinutes: v })} />
+      <Pills label="Session length" value={d.sessionMinutes} options={[30, 45, 60].map((n) => ({ v: n as 30 | 45 | 60, label: `${n} min` }))} onChange={(v) => set({ sessionMinutes: v, weekTouched: true })} />
     </div>
   );
 }
 
-const ACT_LABEL: Record<ActivityType, string> = { walk: 'Walk', run: 'Run', pilates: 'Pilates', yoga: 'Yoga', cycling: 'Cycling', classes: 'Classes', sports: 'Sports', other: 'Other' };
+/** Says what the women's default set, and what Choose for me adds when strength alone doesn't reach 5 days. */
+function WomensDefaultNote({ d }: { d: Draft }) {
+  const already = workoutDays(d.activities);
+  const total = d.strengthDays + already.size;
+  return (
+    <p className="fit-note" role="status">
+      {total >= WOMEN_WORKOUT_DAYS ? (
+        <>
+          Set for you: <strong>{WOMEN_WORKOUT_DAYS} workout days a week</strong> with 2 rest days: {d.strengthDays} strength sessions of 30–35 minutes using supersets and circuits
+          {already.size ? `, plus the ${already.size} day${already.size === 1 ? '' : 's'} you already work out` : ''}. A starting point for busy weeks; change anything.
+        </>
+      ) : (
+        <>
+          Set for you: <strong>{d.strengthDays} strength sessions of 30–35 minutes</strong> using supersets and circuits
+          {already.size ? `, plus the ${already.size} day${already.size === 1 ? '' : 's'} you already work out` : ''}. Choose for me adds easy cardio to make {WOMEN_WORKOUT_DAYS} workout days with 2 rest days.
+        </>
+      )}
+    </p>
+  );
+}
+
+const ACT_LABEL: Record<ActivityType, string> = { walk: 'Walk', run: 'Run', pilates: 'Pilates', yoga: 'Yoga', cycling: 'Cycling', classes: 'Workout classes', sports: 'Sports', other: 'Other' };
 
 export function ActivityFields({ d, set }: F) {
   const update = (id: string, patch: Partial<Draft['activities'][number]>) =>
@@ -219,7 +252,7 @@ export function ActivityFields({ d, set }: F) {
     }));
   return (
     <div className="stack-12">
-      <p className="small muted">Add what you already do. It goes into your week as your own sessions.</p>
+      <p className="small muted">Add the workouts you already do, like runs, Pilates or reformer, yoga, workout classes (spin, HIIT, barre) and sports, plus regular walks. They go into your week as your own sessions.</p>
       {d.activities.map((a) => (
         <div key={a.id} className="card stack-10">
           <div className="row-between">
@@ -406,10 +439,13 @@ export function WeekChooser({ d, set, today }: F & { today: string }) {
       age: Number.isFinite(Number(d.age)) && d.age.trim() ? Number(d.age) : undefined,
       equipment: d.equipment,
       focusAreas: d.focusAreas,
+      sex: d.sex || undefined,
     });
     set((cur) => ({
       ...cur,
       strengthDays: rec.strengthDays,
+      ...(rec.sessionMinutes ? { sessionMinutes: rec.sessionMinutes } : {}),
+      weekTouched: true,
       activities: [...cur.activities.filter((a) => a.id !== EASY_CARDIO_ID), ...(rec.cardio ? [rec.cardio] : [])],
     }));
     setReasons(rec.reasons);

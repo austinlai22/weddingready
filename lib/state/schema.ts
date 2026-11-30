@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ACTIVITY_TYPES, FOCUS_AREAS, type AppState } from '../types';
+import { ACTIVITY_TYPES, EVENT_KINDS, FOCUS_AREAS, type AppState } from '../types';
 import { isISODate } from '../engine/dates';
 
 // Zod mirror of lib/types.ts. Every load from localStorage and every import is
@@ -52,6 +52,14 @@ export const ProfileSchema = z
     equipmentOverrides: z
       .array(z.object({ from: ISODate, to: ISODate, equipment: z.enum(['home_db', 'gym', 'bodyweight']) }).refine((o) => o.from <= o.to, 'An equipment change must end after it starts'))
       .max(20)
+      .optional(),
+    events: z
+      .array(
+        z
+          .object({ id: z.string().min(1).max(64), kind: z.enum(EVENT_KINDS), date: ISODate, endDate: ISODate.optional(), label: z.string().max(40).optional() })
+          .refine((e) => !e.endDate || e.date <= e.endDate, 'An event must end after it starts'),
+      )
+      .max(40)
       .optional(),
   })
   .refine((p) => !(p.goals.includes('lose_fat') && p.goals.includes('maintain')), 'Lose fat and Maintain cannot both be goals')

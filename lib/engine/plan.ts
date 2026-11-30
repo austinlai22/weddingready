@@ -3,7 +3,7 @@ import { ACTIVITY_PEP, activityHow, PHASE_COPY, REST_PEP, rotateLine, STRENGTH_P
 import { addDays, daysBetween, mondayOf } from './dates';
 import { effectiveProfile, safetyNotes, type SafetyNote } from './guardrails';
 import { menuForDate, type DayMenu } from './meals';
-import { expectedLoss, KCAL_PER_KG, OLDER_ADULT_AGE, REALISTIC_SHARE, targets, type Expectation, type Targets } from './nutrition';
+import { bmi, expectedLoss, KCAL_PER_KG, OLDER_ADULT_AGE, REALISTIC_SHARE, targets, type Expectation, type Targets } from './nutrition';
 import { buildTimeline, phaseForWeek, weekOf, type Phase, type PhaseName, type Timeline } from './phases';
 import { templateForDate, type Schedule } from './schedule';
 import { buildWorkout, equipmentOn, WARMUP, weightTip, workoutMeta, type Prescribed, type WorkoutMeta } from './workouts';
@@ -135,6 +135,7 @@ function strengthView(plan: Plan, ref: SessionRef & { kind: 'strength' }, phase:
     recovery,
     taper,
     sex: p.sex,
+    lowImpact: p.safety.pregnantOrPostpartum || p.age >= OLDER_ADULT_AGE || bmi(p.weightKg, p.heightCm) >= 30,
   }, p.exerciseSwaps);
   const restMin = Math.min(...exercises.map((e) => e.restMin));
   const restMax = Math.max(...exercises.map((e) => e.restMax));
