@@ -91,7 +91,14 @@ export default function SettingsPage() {
     // A new weight or goal weight re-times the deficit from today.
     const kgDiffers = (a: number, b: number) => (Number.isFinite(a) || Number.isFinite(b)) && !(Math.abs(a - b) < 0.3);
     const reset = kgDiffers(draftWeightKg(d), profile.weightKg) || kgDiffers(draftGoalWeightKg(d), profile.goalWeightKg ?? NaN);
-    const next = profileFromDraft({ ...d, goalSetOn: reset ? today : d.goalSetOn }, start);
+    // The form doesn't cover swaps, equipment changes or events, so carry them over.
+    const { exerciseSwaps, equipmentOverrides, events } = profile;
+    const next = {
+      ...profileFromDraft({ ...d, goalSetOn: reset ? today : d.goalSetOn }, start),
+      ...(exerciseSwaps ? { exerciseSwaps } : {}),
+      ...(equipmentOverrides ? { equipmentOverrides } : {}),
+      ...(events ? { events } : {}),
+    };
     const fields = changedFields(profile, next);
     const dropped = saveProfile(next);
     fields.forEach((field) => track('settings_changed', { field }));
@@ -114,7 +121,7 @@ export default function SettingsPage() {
         <Section title="Name and dates" defaultOpen>
           <div className="stack-12">
             <NameFields d={d} set={set} />
-            <DateFields d={d} set={set} today={today} />
+            <DateFields d={d} set={set} today={today} startDate={profile.startDate} />
             <p className="small muted">Plan started {fmtMedium(profile.startDate)}.</p>
           </div>
         </Section>

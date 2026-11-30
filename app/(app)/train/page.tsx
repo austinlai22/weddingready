@@ -6,6 +6,7 @@ import { Closer } from '@/components/AppShell';
 import { ExerciseCard } from '@/components/train/ExerciseCard';
 import { PhaseSection } from '@/components/train/PhaseSection';
 import { WeekStrip, type StripDay } from '@/components/train/WeekStrip';
+import { EventNotes } from '@/components/plan/EventNotes';
 import { Explain } from '@/components/ui/Explain';
 import { CheckBox } from '@/components/ui/icons';
 import { track } from '@/lib/analytics';
@@ -139,6 +140,8 @@ export default function TrainPage() {
             <strong>Final 10 days.</strong> 2 sets per exercise. Keep your usual easy activities. Sleep and water first. Nothing new.
           </div>
         )}
+
+        {day.status === 'active' && <EventNotes plan={plan} date={date} today={today} tab="train" day={day} />}
 
         {future && day.status === 'active' && !preStart && (
           <div className="banner">

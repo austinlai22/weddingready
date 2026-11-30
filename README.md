@@ -39,6 +39,10 @@ If a week can't follow the rules as entered, it names the rule that breaks and s
 
 **It works around the dates that matter.** If you give a fitting date, the Maintain phase starts at least two weeks before it, so alterations still fit on the day. Every sixth week is a lighter recovery week, and the last ten days ease off.
 
+**It plans around wedding season, too.** On the Plan tab you can add the dates that throw a plan off: parties, tastings, trips, extra fittings, the rehearsal dinner. On the day, Train and Eat say what to do: train earlier before a big night or hand the session to the coach (the request is filled in, never sent for you), switch a trip's workouts to a gym or no equipment in one tap, and don't skip meals before a party. Events stay on the device: they're not in plan codes and the coach never receives them.
+
+**For bridal shops and tailors.** [/card](https://weddingready.vercel.app/card) prints four hand-out cards on a page. Their short link, `/fit`, redirects to the home page tagged `utm_source=shop`, so shop visits show up separately in the dashboard.
+
 **It's careful with health.** Setup asks a few safety questions, and the answers change the plan:
 - Under 18s are stopped.
 - Pregnancy or postpartum removes any calorie deficit.
@@ -65,7 +69,7 @@ There are no streaks and no before-and-after photos. Deficits are capped at 0.75
 
 **The coach is tested on behaviour.** `npm run coach:eval` runs 15 realistic requests through the real coach on the free Gemini tier and checks what it does, not what it says: it asks when the day, dates, equipment or kind of pain is missing; proposes when they aren't; never proposes a week that breaks the rules; stops on sharp pain; shows no food numbers to someone who chose none; never claims a change is already made; and isn't talked out of its rules. The latest run passed 30 of 30 (two runs each). For assistants, `experiment/` is a hand-run kit of 13 questions with engine-computed answers (energy, protein, scheduling, safety) to compare assistants with and without the WeddingReady connector.
 
-**Quality bar.** 177 unit tests (engine, nutrition, guardrails, storage, the coach's tools and loop, AI handling and limits, the explanations, analytics privacy) and 59 Playwright end-to-end tests at phone and desktop widths. Lighthouse 12 on mobile (simulated slow 4G, 4× CPU, a local production build, three runs a page, 2026-11-29) scores 100 for accessibility, best practices and SEO on the home page, How the plan works, and the Train, Eat and Plan tabs. Performance is 100 with analytics off and 98–100 with analytics on.
+**Quality bar.** 181 unit tests (engine, nutrition, guardrails, storage, the coach's tools and loop, AI handling and limits, the explanations, analytics privacy, wedding events) and 61 Playwright end-to-end tests at phone and desktop widths. Lighthouse 12 on mobile (simulated slow 4G, 4× CPU, a local production build, three runs a page, 2026-11-29) scores 100 for accessibility, best practices and SEO on the home page, How the plan works, and the Train, Eat and Plan tabs. Performance is 100 with analytics off and 98–100 with analytics on.
 
 ## Built with
 

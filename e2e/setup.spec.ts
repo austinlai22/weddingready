@@ -42,7 +42,7 @@ test('complete setup in 5 screens and see the plan', async ({ page }) => {
   const con = watchConsole(page);
   await page.clock.install({ time: SATURDAY });
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1, name: 'A plan for every day between now and your wedding.' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Fit your outfit on the day, not just at the fitting.' })).toBeVisible();
   await page.getByRole('link', { name: 'Start my plan' }).first().click();
   await expect(page).toHaveURL(/\/setup$/);
   await expect(page.getByText('Step 1 of 6')).toBeVisible();
@@ -183,7 +183,7 @@ test('describe your plans fills in setup and says what it filled', async ({ page
   // Only the sentence and today's date go to the server.
   expect(Object.keys(sent).sort()).toEqual(['deviceId', 'text', 'today']);
   await expect(page.getByLabel('Wedding date')).toHaveValue('2027-10-16');
-  await expect(page.getByLabel('Outfit fitting date (optional)')).toHaveValue('2027-10-02');
+  await expect(page.getByLabel('Outfit fitting date')).toHaveValue('2027-10-02');
   await page.getByRole('button', { name: 'Next' }).click();
 
   // Body details are never filled in: the person adds them.

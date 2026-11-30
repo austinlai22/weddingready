@@ -1,10 +1,12 @@
 'use client';
 
+import Link from 'next/link';
 import { Closer } from '@/components/AppShell';
 import { PhaseTimeline } from '@/components/plan/PhaseTimeline';
 import { Coach } from '@/components/coach/Coach';
 import { ScheduleEditor } from '@/components/plan/ScheduleEditor';
 import { TakeAlong } from '@/components/plan/TakeAlong';
+import { WeddingEvents } from '@/components/plan/WeddingEvents';
 import { PhaseSection } from '@/components/train/PhaseSection';
 import { daysBetween, fmtLong, fmtShort } from '@/lib/engine/dates';
 import { weekOf } from '@/lib/engine/phases';
@@ -37,11 +39,18 @@ export default function PlanPage() {
           {p.nutritionMode !== 'portions_only' && <span className="chip">Protein {targets.protein[0]}–{targets.protein[1]} g a day</span>}
           {p.nutritionMode === 'habits_numbers' && <span className="chip">~{targets.kcalRange[0].toLocaleString('en-US')}–{targets.kcalRange[1].toLocaleString('en-US')} kcal</span>}
           <span className="chip">{p.strengthDays} strength days a week</span>
+          {p.fittingDate && !plan.shortTimeline && <span className="chip">Steady from {fmtShort(t.maintainStartDate)}</span>}
         </div>
       </section>
 
       <PhaseTimeline plan={plan} today={today} />
       <Explain items={[{ topic: 'phases', label: 'Why these dates?', why: whyPhases(plan) }]} />
+      {!p.fittingDate && !plan.shortTimeline && (
+        <div className="banner">
+          <strong>Got a fitting date?</strong> Your outfit is altered to fit you at the fitting, so the plan should be holding steady at least 2 weeks before it.{' '}
+          <Link href="/settings">Add it in Settings</Link>
+        </div>
+      )}
       {t.fittingConstrained && (
         <div className="banner">
           <strong>About your fitting.</strong> It’s soon enough that Maintain can’t start a full 2 weeks before it without cutting the early phases too short, so it starts as early as it can.
@@ -67,6 +76,7 @@ export default function PlanPage() {
       )}
 
       <PhaseSection plan={plan} currentWeek={week} heading="Phases" />
+      <WeddingEvents plan={plan} today={today} />
       <Coach plan={plan} today={today} />
       <ScheduleEditor plan={plan} today={today} />
       <TakeAlong plan={plan} today={today} />

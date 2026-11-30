@@ -1,3 +1,4 @@
+import { buildTimeline } from './engine/phases';
 import { addDays, isISODate, nextMonday } from './engine/dates';
 import { defaultNutritionMode, isAdult, loseFatBlockedReason, MIN_AGE, targetWeightAllowed } from './engine/guardrails';
 import { bmi } from './engine/nutrition';
@@ -207,7 +208,7 @@ export function draftFromProfile(p: Profile): Draft {
 // Setup screens. Each groups several question sets (SPEC §5 steps, listed in
 // `checks`) so the flow is 5 short screens plus the plan summary.
 export const SETUP_SCREENS = [
-  { title: 'Let’s get you wedding ready.', intro: 'A free plan that works back from your wedding date and tells you what to do each day. About 2 minutes.', checks: [2] },
+  { title: 'Let’s get you wedding ready.', intro: 'A free plan that works back from your fitting and your wedding, and tells you what to do each day. About 2 minutes.', checks: [2] },
   { title: 'About you', intro: 'For your protein and energy estimates. It stays on this device.', checks: [3] },
   { title: 'Your goals', intro: 'What you’re wearing picks your focus muscles. Change them if you like.', checks: [4, 5, 6] },
   { title: 'Your week', intro: 'We’ll fit strength training around what you already do.', checks: [7, 8, 9] },
@@ -379,6 +380,18 @@ export const ACTIVITY_DEFAULT_LABEL: Record<ActivityType, string> = {
   sports: 'Sports',
   other: '',
 };
+
+/**
+ * When the plan starts holding steady (Maintain), for the dates as entered so far.
+ * Phase placement doesn't depend on goals, so this is exact before goals are chosen.
+ */
+export function steadyFrom(startDate: string, weddingDate: string, fittingDate: string): { date: string; constrained: boolean } | null {
+  if (!isISODate(startDate) || !isISODate(weddingDate) || startDate > weddingDate) return null;
+  const fitting = isISODate(fittingDate) && fittingDate < weddingDate ? fittingDate : undefined;
+  const t = buildTimeline(startDate, weddingDate, [], fitting);
+  if (t.totalWeeks < 4) return null;
+  return { date: t.maintainStartDate, constrained: t.fittingConstrained };
+}
 
 export function maxFittingDate(weddingDate: string): string {
   return isISODate(weddingDate) ? addDays(weddingDate, -1) : '';

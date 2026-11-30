@@ -1,11 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import { addDays, DAY_ABBR, DAY_NAMES, isISODate } from '@/lib/engine/dates';
+import { addDays, DAY_ABBR, DAY_NAMES, fmtDayLong, isISODate } from '@/lib/engine/dates';
 import { weeksToWedding } from '@/lib/engine/phases';
 import { EASY_CARDIO_ID, recommendWeek } from '@/lib/engine/recommend';
 import { ED_HELPLINE, loseFatBlockedReason, MIN_BMI } from '@/lib/engine/guardrails';
-import { ACTIVITY_DEFAULT_LABEL, defaultFocus, defaultStart, draftHeightCm, draftWeightKg, MAX_PLAN_DAYS, maxFittingDate, switchUnits, type Draft } from '@/lib/draft';
+import { ACTIVITY_DEFAULT_LABEL, defaultFocus, defaultStart, draftHeightCm, draftWeightKg, MAX_PLAN_DAYS, maxFittingDate, steadyFrom, switchUnits, type Draft } from '@/lib/draft';
 import { ACTIVITY_TYPES, FOCUS_AREAS, type ActivityType, type FocusArea, type Goal } from '@/lib/types';
 import { CheckBox } from '../ui/icons';
 
@@ -48,7 +48,9 @@ export function NameFields({ d, set }: F) {
   );
 }
 
-export function DateFields({ d, set, today }: F & { today: string }) {
+export function DateFields({ d, set, today, startDate }: F & { today: string; startDate?: string }) {
+  const start = startDate ?? defaultStart(today, d.weddingDate);
+  const steady = d.fittingUnknown || !d.fittingDate ? null : steadyFrom(start, d.weddingDate, d.fittingDate);
   return (
     <div className="stack-12">
       <label className="field">
@@ -56,11 +58,20 @@ export function DateFields({ d, set, today }: F & { today: string }) {
         <input className="input" type="date" value={d.weddingDate} min={today} max={addDays(today, MAX_PLAN_DAYS)} onChange={(e) => set({ weddingDate: e.target.value })} required />
       </label>
       <label className="field">
-        <span>Outfit fitting date (optional)</span>
-        <input className="input" type="date" value={d.fittingUnknown ? '' : d.fittingDate} min={today} max={maxFittingDate(d.weddingDate) || undefined} disabled={d.fittingUnknown} onChange={(e) => set({ fittingDate: e.target.value })} />
+        <span>Outfit fitting date</span>
+        <input className="input" type="date" aria-describedby="fitting-why" value={d.fittingUnknown ? '' : d.fittingDate} min={today} max={maxFittingDate(d.weddingDate) || undefined} disabled={d.fittingUnknown} onChange={(e) => set({ fittingDate: e.target.value })} />
       </label>
-      <Choice on={d.fittingUnknown} onClick={() => set({ fittingUnknown: !d.fittingUnknown, fittingDate: '' })} title="I don’t know yet" sub="You can add it later in Settings." />
-      <p className="small muted">With a fitting date, your plan holds steady from 2 weeks before it, so your size is stable for alterations.</p>
+      <p id="fitting-why" className="small muted">Your dress or suit is altered to fit you at the fitting. The plan holds steady from at least 2 weeks before it, so it still fits on the day.</p>
+      {steady && (
+        <p className="fit-note" role="status">
+          {steady.constrained ? (
+            <>Your fitting is soon, so the plan holds steady from <strong>{fmtDayLong(steady.date)}</strong>, as early as it can.</>
+          ) : (
+            <>Your plan holds steady from <strong>{fmtDayLong(steady.date)}</strong>.</>
+          )}
+        </p>
+      )}
+      <Choice on={d.fittingUnknown} onClick={() => set({ fittingUnknown: !d.fittingUnknown, fittingDate: '' })} title="I don’t know yet" sub="Add it later in Settings. Until then, the plan holds steady for the last few weeks." />
     </div>
   );
 }

@@ -5,6 +5,7 @@ import { Closer } from '@/components/AppShell';
 import { MealSlot } from '@/components/eat/MealSlot';
 import { WeekStrip, type StripDay } from '@/components/train/WeekStrip';
 import { Explain, type ExplainItem } from '@/components/ui/Explain';
+import { EventNotes } from '@/components/plan/EventNotes';
 import { EAT_CLOSER } from '@/lib/engine/copy';
 import { dayOfMonth, fmtDayLong, todayISO } from '@/lib/engine/dates';
 import { isTreatEntry, SLOT_DEFS } from '@/lib/engine/meals';
@@ -109,6 +110,7 @@ export default function EatPage() {
       <WeekStrip days={strip} selected={date} today={today} onPick={select} />
 
       <div className="stack-24">
+        <EventNotes plan={plan} date={date} today={today} tab="eat" />
         <div className="plate" aria-label="Plate guide">
           <div><span className="k">PALM</span><span className="v">Protein</span></div>
           <div><span className="k">½ PLATE</span><span className="v">Veggies</span></div>

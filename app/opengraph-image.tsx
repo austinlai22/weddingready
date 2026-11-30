@@ -18,7 +18,7 @@ export default async function OpenGraphImage() {
           <LogoSvg size={64} />
           <div style={{ fontFamily: 'Fraunces', fontSize: 38 }}>WeddingReady</div>
         </div>
-        <div style={{ fontFamily: 'Fraunces', fontSize: 80, lineHeight: 1.04, letterSpacing: -2, maxWidth: 960 }}>A plan for every day between now and your wedding.</div>
+        <div style={{ fontFamily: 'Fraunces', fontSize: 80, lineHeight: 1.04, letterSpacing: -2, maxWidth: 960 }}>Fit your outfit on the day, not just at the fitting.</div>
         <div style={{ display: 'flex', fontSize: 30, color: '#6E5F65' }}>Workouts, meals and a countdown. Free.</div>
       </div>
     ),

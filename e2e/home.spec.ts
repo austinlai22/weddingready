@@ -4,13 +4,13 @@ import { seed, stored, watchConsole } from './helpers';
 test('home page explains the app and starts setup', async ({ page }) => {
   const con = watchConsole(page);
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1, name: 'A plan for every day between now and your wedding.' })).toBeVisible();
-  for (const h of ['What it looks like day to day', 'How your plan is built', 'FAQs']) {
+  await expect(page.getByRole('heading', { level: 1, name: 'Fit your outfit on the day, not just at the fitting.' })).toBeVisible();
+  for (const h of ['Why a wedding needs its own plan', 'What it looks like day to day', 'FAQs']) {
     await expect(page.getByRole('heading', { name: h, exact: true })).toBeVisible();
   }
   // One row per feature, each with its own recording; only the one on screen plays.
   const videos = page.locator('video');
-  await expect(videos).toHaveCount(5);
+  await expect(videos).toHaveCount(4);
   const playing = () => videos.evaluateAll((els) => (els as HTMLVideoElement[]).filter((v) => !v.paused).map((v) => v.getAttribute('src')));
   await page.locator('[data-feature="ai"] video').scrollIntoViewIfNeeded();
   await expect.poll(playing).toEqual(['/media/landing/ai.mp4']);
@@ -86,7 +86,7 @@ test('on phones, Start my plan stays in reach while reading', async ({ page }, i
   const sticky = page.locator('[data-cta="sticky"]');
   // At the top the header and hero buttons are on screen, so the bar stays hidden.
   await expect(sticky).not.toBeInViewport();
-  await page.getByRole('heading', { name: /every day/i }).first().evaluate(() => window.scrollTo(0, document.body.scrollHeight / 2));
+  await page.getByRole('heading', { name: /fitting/i }).first().evaluate(() => window.scrollTo(0, document.body.scrollHeight / 2));
   await expect(sticky).toBeInViewport();
   // At the closing button it gets out of the way.
   await page.locator('[data-cta="home_closing"]').scrollIntoViewIfNeeded();

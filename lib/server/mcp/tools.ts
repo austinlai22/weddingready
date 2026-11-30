@@ -450,7 +450,7 @@ export function nutritionTargets(input: NutritionInput) {
       'Activity factor from job, daily walking and weekly sessions, capped at 1.75. Shown as a ±7.5% range because estimates can be off by 10% or more.',
       'Fat loss: 15% below maintenance; with a goal weight and date, sized to reach it allowing for adaptation, up to 20%. Always capped at 0.75% of body weight a week (0.5% from age 65, to protect muscle and bone) and never below resting needs (or 1,200 kcal; 1,500 for men).',
       'Protein 1.6–2.0 g per kg (at BMI 30+, per kg of the weight at BMI 27). Fat 25–30% of calories, at least 0.6 g/kg. Carbs are the rest.',
-      'Calories go back to maintenance once the Maintain phase starts (two weeks before the fitting).',
+      'Calories go back to maintenance once the Maintain phase starts (at least two weeks before the fitting).',
     ],
     notes,
     disclaimer: DISCLAIMER,

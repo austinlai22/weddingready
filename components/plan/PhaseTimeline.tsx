@@ -1,6 +1,7 @@
 import { daysBetween, fmtShort } from '@/lib/engine/dates';
 import type { Plan } from '@/lib/engine/plan';
 import type { PhaseName } from '@/lib/engine/phases';
+import { eventName } from '@/lib/events';
 
 const BAND: Record<PhaseName, { fill: string; ink: string }> = {
   foundation: { fill: '#F6E4EA', ink: '#7E2A49' },
@@ -19,7 +20,10 @@ export function PhaseTimeline({ plan, today }: { plan: Plan; today: string }) {
   const fitting = plan.profile.fittingDate;
   const showFitting = !!fitting && fitting >= t.startMonday && fitting <= t.weddingDate;
   const showToday = today >= t.startMonday && today <= t.weddingDate;
-  const summary = t.phases.map((p) => `${p.label} ${fmtShort(p.startDate)} to ${fmtShort(p.endDate)}`).join('; ');
+  const events = (plan.profile.events ?? []).filter((e) => e.date >= t.startMonday && e.date <= t.weddingDate);
+  const summary =
+    t.phases.map((p) => `${p.label} ${fmtShort(p.startDate)} to ${fmtShort(p.endDate)}`).join('; ') +
+    (events.length ? `. Events: ${events.map((e) => `${eventName(e)} ${fmtShort(e.date)}`).join(', ')}` : '');
   // Keep edge labels inside the bar.
   const place = (x: number) => ({ left: `${Math.min(94, Math.max(6, x))}%` });
   // Near the end, "Fitting" would run into "Wedding", so it moves above the bar.
@@ -40,6 +44,13 @@ export function PhaseTimeline({ plan, today }: { plan: Plan; today: string }) {
         {showFitting && <rect x={pct(fitting!) * 10 - 2} y={0} width={4} height={60} fill="#A63D63" />}
         <rect x={994} y={0} width={6} height={60} fill="#A63D63" />
       </svg>
+      {events.length > 0 && (
+        <div className="tl-events" aria-hidden="true">
+          {events.map((e) => (
+            <span key={e.id} className={`ev-dot ev-${e.kind}`} style={{ left: `calc(${pct(e.date)}% - 5px)` }} title={`${eventName(e)} · ${fmtShort(e.date)}`} />
+          ))}
+        </div>
+      )}
       <div className="tl-labels" aria-hidden="true">
         {showFitting && !fittingOnTop && <span style={{ ...place(pct(fitting!)), color: '#A63D63' }}>Fitting</span>}
         <span style={{ left: 'auto', right: 0, transform: 'none', color: '#3B1F2E' }}>Wedding</span>
