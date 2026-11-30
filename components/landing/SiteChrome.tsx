@@ -37,7 +37,6 @@ export function SiteFooter() {
         <nav aria-label="More" className="flex flex-wrap gap-5">
           <Link href="/how-it-works">How the plan works</Link>
           <Link href="/agents">For AI assistants</Link>
-          <Link href="/card">For bridal shops</Link>
           <Link href="/privacy">Privacy</Link>
           <Link href="/terms">Terms</Link>
         </nav>

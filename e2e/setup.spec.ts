@@ -135,11 +135,16 @@ test('a goal weight sizes the calories, and Choose for me picks the week', async
   await page.getByLabel('Goal weight by your fitting (lb, optional)').fill('128');
   await page.getByRole('button', { name: 'Next' }).click();
 
+  // Before choosing, the women's default is already set: 30-minute sessions.
+  await expect(page.getByText(/Set for you:/)).toBeVisible();
+  await expect(page.getByRole('radio', { name: '30 min' })).toHaveAttribute('aria-checked', 'true');
   await page.getByRole('radio', { name: 'New to it' }).click();
   await page.getByRole('button', { name: 'Choose for me' }).click();
-  await expect(page.getByText(/3 full-body strength days: the most reliable start/)).toBeVisible();
-  await expect(page.getByText(/3 easy cardio sessions of 35 minutes/)).toBeVisible();
+  // A new lifter keeps 3 full-body days; easy cardio makes 5 workout days with 2 rest days.
+  await expect(page.getByText(/5 workout days a week with 2 rest days/)).toBeVisible();
+  await expect(page.getByText(/2 easy cardio sessions of 30 minutes/)).toBeVisible();
   await expect(page.getByRole('radio', { name: '3', exact: true })).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByRole('radio', { name: '30 min' })).toHaveAttribute('aria-checked', 'true');
   await page.getByRole('radio', { name: /Mostly sitting/ }).click();
   await page.getByRole('button', { name: 'Next' }).click();
   await foodAndHealth(page);
@@ -150,7 +155,8 @@ test('a goal weight sizes the calories, and Choose for me picks the week', async
   const s = await stored(page);
   expect(s.profile?.goalWeightKg).toBeCloseTo(58.1, 1);
   expect(s.profile?.strengthDays).toBe(3);
-  expect(s.profile?.activities.find((a: { id: string }) => a.id === 'easy-cardio')?.days).toHaveLength(3);
+  expect(s.profile?.sessionMinutes).toBe(30);
+  expect(s.profile?.activities.find((a: { id: string }) => a.id === 'easy-cardio')?.days).toHaveLength(2);
   con.expectClean();
 });
 

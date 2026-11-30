@@ -91,7 +91,7 @@ const FAQS: { q: string; a: ReactNode }[] = [
   { q: 'What equipment do I need?', a: 'Whatever you have. There are versions of every workout for home dumbbells, a gym, or no equipment.' },
   {
     q: 'Is it different for men and women?',
-    a: 'A little, where the evidence supports it: calorie needs, rest between sets, and where new lifters start push-ups. Otherwise good training is the same for everyone.',
+    a: 'A little. Where the evidence supports it: calorie needs, rest between sets, and where new lifters start push-ups. Separately, women start from a default of shorter, more frequent workouts: 5 workout days a week with 2 rest days, counting Pilates, runs and classes, and 30-minute strength sessions. That default is our choice for busy weeks, not a claim about sex differences, and you can change it.',
   },
   { q: 'Do I need an account?', a: 'No. Your plan and logs are saved in your browser on your device. You can export a backup in Settings and import it somewhere else.' },
   {

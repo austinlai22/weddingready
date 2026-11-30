@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { addDays, DAY_ABBR, DAY_NAMES, fmtDayLong, isISODate } from '@/lib/engine/dates';
 import { weeksToWedding } from '@/lib/engine/phases';
-import { EASY_CARDIO_ID, recommendWeek } from '@/lib/engine/recommend';
+import { EASY_CARDIO_ID, recommendWeek, WOMEN_WORKOUT_DAYS, workoutDays } from '@/lib/engine/recommend';
 import { ED_HELPLINE, loseFatBlockedReason, MIN_BMI } from '@/lib/engine/guardrails';
 import { ACTIVITY_DEFAULT_LABEL, defaultFocus, defaultStart, draftHeightCm, draftWeightKg, MAX_PLAN_DAYS, maxFittingDate, steadyFrom, switchUnits, type Draft } from '@/lib/draft';
 import { ACTIVITY_TYPES, FOCUS_AREAS, type ActivityType, type FocusArea, type Goal } from '@/lib/types';
@@ -195,7 +195,8 @@ export function FocusFields({ d, set }: F) {
 export function TrainingFields({ d, set }: F) {
   return (
     <div className="stack-12">
-      <Pills label="Strength days per week" value={d.strengthDays} options={[2, 3, 4, 5].map((n) => ({ v: n as 2 | 3 | 4 | 5, label: String(n) }))} onChange={(v) => set({ strengthDays: v })} />
+      <Pills label="Strength days per week" value={d.strengthDays} options={[2, 3, 4, 5].map((n) => ({ v: n as 2 | 3 | 4 | 5, label: String(n) }))} onChange={(v) => set({ strengthDays: v, weekTouched: true })} />
+      {d.sex === 'female' && !d.weekTouched && <WomensDefaultNote d={d} />}
       <div className="field">
         <span>Equipment</span>
         <div className="choice-grid" role="radiogroup" aria-label="Equipment">
@@ -204,8 +205,29 @@ export function TrainingFields({ d, set }: F) {
           <Choice role="radio" on={d.equipment === 'bodyweight'} onClick={() => set({ equipment: 'bodyweight' })} title="Bodyweight only" />
         </div>
       </div>
-      <Pills label="Session length" value={d.sessionMinutes} options={[30, 45, 60].map((n) => ({ v: n as 30 | 45 | 60, label: `${n} min` }))} onChange={(v) => set({ sessionMinutes: v })} />
+      <Pills label="Session length" value={d.sessionMinutes} options={[30, 45, 60].map((n) => ({ v: n as 30 | 45 | 60, label: `${n} min` }))} onChange={(v) => set({ sessionMinutes: v, weekTouched: true })} />
     </div>
+  );
+}
+
+/** Says what the women's default set, and what Choose for me adds when strength alone doesn't reach 5 days. */
+function WomensDefaultNote({ d }: { d: Draft }) {
+  const already = workoutDays(d.activities);
+  const total = d.strengthDays + already.size;
+  return (
+    <p className="fit-note" role="status">
+      {total >= WOMEN_WORKOUT_DAYS ? (
+        <>
+          Set for you: <strong>{WOMEN_WORKOUT_DAYS} workout days a week</strong> with 2 rest days: {d.strengthDays} strength sessions of 30 minutes
+          {already.size ? `, plus the ${already.size} day${already.size === 1 ? '' : 's'} you already work out` : ''}. A starting point for busy weeks; change anything.
+        </>
+      ) : (
+        <>
+          Set for you: <strong>{d.strengthDays} strength sessions of 30 minutes</strong>
+          {already.size ? `, plus the ${already.size} day${already.size === 1 ? '' : 's'} you already work out` : ''}. Choose for me adds easy cardio to make {WOMEN_WORKOUT_DAYS} workout days with 2 rest days.
+        </>
+      )}
+    </p>
   );
 }
 
@@ -417,10 +439,13 @@ export function WeekChooser({ d, set, today }: F & { today: string }) {
       age: Number.isFinite(Number(d.age)) && d.age.trim() ? Number(d.age) : undefined,
       equipment: d.equipment,
       focusAreas: d.focusAreas,
+      sex: d.sex || undefined,
     });
     set((cur) => ({
       ...cur,
       strengthDays: rec.strengthDays,
+      ...(rec.sessionMinutes ? { sessionMinutes: rec.sessionMinutes } : {}),
+      weekTouched: true,
       activities: [...cur.activities.filter((a) => a.id !== EASY_CARDIO_ID), ...(rec.cardio ? [rec.cardio] : [])],
     }));
     setReasons(rec.reasons);

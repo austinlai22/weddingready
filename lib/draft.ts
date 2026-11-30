@@ -1,4 +1,5 @@
-import { buildTimeline } from './engine/phases';
+import { buildTimeline, weeksToWedding } from './engine/phases';
+import { WOMEN_SESSION_MINUTES, womensStrengthDays } from './engine/recommend';
 import { addDays, isISODate, nextMonday } from './engine/dates';
 import { defaultNutritionMode, isAdult, loseFatBlockedReason, MIN_AGE, targetWeightAllowed } from './engine/guardrails';
 import { bmi } from './engine/nutrition';
@@ -28,6 +29,8 @@ export interface Draft {
   equipment: Equipment;
   experience: Experience;
   sessionMinutes: 30 | 45 | 60;
+  /** Set once the person picks strength days or session length themselves; until then defaults follow (see withWeekDefault). */
+  weekTouched: boolean;
   activities: Activity[];
   job: Job | '';
   walkMinutes: string;
@@ -72,6 +75,7 @@ export function emptyDraft(units: Units = defaultUnits()): Draft {
     equipment: 'home_db',
     experience: 'some',
     sessionMinutes: 45,
+    weekTouched: false,
     activities: [],
     job: '',
     walkMinutes: '',
@@ -162,6 +166,7 @@ export function draftFromHandoff(h: PlanHandoff, units: Units = defaultUnits()):
     equipment: h.equipment,
     experience: h.experience,
     sessionMinutes: h.sessionMinutes,
+    weekTouched: true,
     activities: h.activities,
   };
 }
@@ -188,6 +193,7 @@ export function draftFromProfile(p: Profile): Draft {
     equipment: p.equipment,
     experience: p.experience,
     sessionMinutes: p.sessionMinutes,
+    weekTouched: true,
     activities: p.activities,
     job: p.job,
     walkMinutes: p.dailyWalkMinutes != null ? String(p.dailyWalkMinutes) : '',
@@ -391,6 +397,27 @@ export function steadyFrom(startDate: string, weddingDate: string, fittingDate: 
   const t = buildTimeline(startDate, weddingDate, [], fitting);
   if (t.totalWeeks < 4) return null;
   return { date: t.maintainStartDate, constrained: t.fittingConstrained };
+}
+
+/**
+ * Until the person picks their own week, strength days and session length
+ * follow the defaults: for women, 5 workout days a week (counting what they
+ * already do) with 30-minute sessions; otherwise 3 days of 45 minutes.
+ */
+export function withWeekDefault(d: Draft, today: string): Draft {
+  if (d.weekTouched) return d;
+  if (d.sex !== 'female') return d.strengthDays === 3 && d.sessionMinutes === 45 ? d : { ...d, strengthDays: 3, sessionMinutes: 45 };
+  const weeks = isISODate(d.weddingDate) && d.weddingDate > today ? weeksToWedding(defaultStart(today, d.weddingDate), d.weddingDate) : 26;
+  const { days } = womensStrengthDays({
+    goals: d.goals.length ? d.goals : ['tone'],
+    experience: d.experience,
+    weeksToWedding: weeks,
+    activities: d.activities,
+    age: Number.isFinite(Number(d.age)) && d.age.trim() ? Number(d.age) : undefined,
+    equipment: d.equipment,
+    focusAreas: d.focusAreas,
+  });
+  return d.strengthDays === days && d.sessionMinutes === WOMEN_SESSION_MINUTES ? d : { ...d, strengthDays: days, sessionMinutes: WOMEN_SESSION_MINUTES };
 }
 
 export function maxFittingDate(weddingDate: string): string {

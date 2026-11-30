@@ -253,3 +253,56 @@ describe('deficit sizing (what "Why these calories?" explains)', () => {
     expect(calorieFloor({ sex: 'female' }, 1350)).toBe(1350);
   });
 });
+
+describe('the women’s default: 5 workout days, 30-minute sessions, 2 rest days', () => {
+  const base = { goals: ['tone'] as const, experience: 'some' as const, weeksToWedding: 30, activities: [] as Activity[], equipment: 'home_db' as const, focusAreas: [], sex: 'female' as const };
+  const restDays = (strength: number, acts: Activity[], cardio: Activity | null) => {
+    const t = defaultWeekTemplate(strength, [...acts, ...(cardio ? [cardio] : [])], 'home_db', []);
+    return t.days.filter((d) => !d.some((s) => s.kind === 'strength' || (s.kind === 'activity' && s.type !== 'walk') || (s.kind === 'activity' && s.activityId === EASY_CARDIO_ID))).length;
+  };
+
+  it('fills the week to 5 workout days with strength, counting Pilates, runs and other workouts', () => {
+    const r = recommendWeek({ ...base, goals: ['tone'] });
+    expect(r).toMatchObject({ strengthDays: 5, sessionMinutes: 30, cardio: null });
+    const pilates: Activity[] = [{ id: 'p', type: 'pilates', label: 'Reformer', days: [1, 5] }];
+    const r2 = recommendWeek({ ...base, goals: ['tone'], activities: pilates });
+    expect(r2.strengthDays).toBe(3);
+    expect(restDays(r2.strengthDays, pilates, r2.cardio)).toBe(2);
+    // Walks don't count as workouts.
+    const walk: Activity[] = [{ id: 'w', type: 'walk', label: 'Walk', days: [0, 1, 2, 3, 4, 5, 6] }];
+    expect(recommendWeek({ ...base, goals: ['tone'], activities: walk }).strengthDays).toBe(5);
+  });
+
+  it('keeps new lifters on full-body days and fills the rest with easy cardio', () => {
+    const r = recommendWeek({ ...base, goals: ['tone'], experience: 'new' });
+    expect(r.strengthDays).toBe(3);
+    expect(r.cardio?.days).toHaveLength(2);
+    expect(r.cardio?.minutes).toBe(30);
+    expect(restDays(r.strengthDays, [], r.cardio)).toBe(2);
+  });
+
+  it('stops at 4 strength days from 65, and at 2 with under a month to go', () => {
+    const older = recommendWeek({ ...base, goals: ['tone'], age: 70 });
+    expect(older.strengthDays).toBe(4);
+    expect(restDays(older.strengthDays, [], older.cardio)).toBe(2);
+    expect(recommendWeek({ ...base, goals: ['tone'], weeksToWedding: 3 }).strengthDays).toBe(2);
+  });
+
+  it('never picks a week that breaks the recovery rules, and keeps at least 2 strength days', () => {
+    const runs: Activity[] = [
+      { id: 'r', type: 'run', label: 'Run', days: [1, 3] },
+      { id: 'c', type: 'classes', label: 'Spin', days: [5] },
+    ];
+    const r = recommendWeek({ ...base, goals: ['tone'], activities: runs });
+    const t = defaultWeekTemplate(r.strengthDays, [...runs, ...(r.cardio ? [r.cardio] : [])], 'home_db', []);
+    expect(validateTemplate(t, 'home_db', []).filter((w) => w.severity === 'rule')).toEqual([]);
+    expect(restDays(r.strengthDays, runs, r.cardio)).toBeGreaterThanOrEqual(2);
+    const busy: Activity[] = [{ id: 'x', type: 'pilates', label: 'Pilates', days: [0, 1, 2, 3, 4, 5] }];
+    expect(recommendWeek({ ...base, goals: ['tone'], activities: busy }).strengthDays).toBe(2);
+  });
+
+  it('leaves men on the usual rules', () => {
+    expect(recommendWeek({ ...base, goals: ['tone'], sex: 'male' })).toMatchObject({ strengthDays: 3 });
+    expect(recommendWeek({ ...base, goals: ['tone'], sex: 'male' }).sessionMinutes).toBeUndefined();
+  });
+});

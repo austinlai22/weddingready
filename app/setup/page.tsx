@@ -23,7 +23,7 @@ import { DescribeYourself } from '@/components/setup/DescribeYourself';
 import { ExpectationLine } from '@/components/setup/ExpectationLine';
 import { track } from '@/lib/analytics';
 import { cleanVerbatim } from '@/lib/attribution';
-import { defaultStart, draftFromHandoff, emptyDraft, profileFromDraft, SETUP_SCREENS, STEP_COUNT, validateScreen, type Draft } from '@/lib/draft';
+import { defaultStart, draftFromHandoff, emptyDraft, profileFromDraft, SETUP_SCREENS, STEP_COUNT, validateScreen, withWeekDefault, type Draft } from '@/lib/draft';
 import { codeFromHash, decodePlan, type PlanHandoff } from '@/lib/handoff';
 import { WeekAdvice } from '@/components/plan/WeekAdvice';
 import { applyMoves, suggestWeekFix } from '@/lib/engine/suggest';
@@ -54,7 +54,8 @@ function Setup() {
   const [heard, setHeard] = useState('');
   const [handoff, setHandoff] = useState<PlanHandoff | null>(linked && existing ? linked : null);
   const [fromAssistant, setFromAssistant] = useState(prefill);
-  const set: SetDraft = (patch) => setD((cur) => (typeof patch === 'function' ? patch(cur) : { ...cur, ...patch }));
+  // Week defaults (e.g. the women's 5-day default) follow the answers until the person picks their own.
+  const set: SetDraft = (patch) => setD((cur) => withWeekDefault(typeof patch === 'function' ? patch(cur) : { ...cur, ...patch }, today));
   const deleteEverything = useApp((s) => s.deleteEverything);
 
   const startFrom = (h: PlanHandoff) => {

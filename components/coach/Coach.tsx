@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { WeekList } from '@/components/plan/ScheduleEditor';
 import { track } from '@/lib/analytics';
 import { DAY_NAMES, dayIndex, fmtShort, mondayOf, addDays } from '@/lib/engine/dates';
@@ -63,14 +63,7 @@ export function Coach({ plan, today }: { plan: Plan; today: string }) {
   const addExtra = useApp((s) => s.addExtra);
   const showToast = useUi((s) => s.showToast);
   const [messages, setMessages] = useState<Message[]>([]);
-  // A request handed over from another screen (e.g. an event day on Train) fills the box; the person still sends it.
-  const [text, setText] = useState(() => useUi.getState().coachDraft);
-  const setCoachDraft = useUi((s) => s.setCoachDraft);
-  useEffect(() => {
-    if (!useUi.getState().coachDraft) return;
-    setCoachDraft('');
-    document.getElementById('coach-input')?.focus();
-  }, [setCoachDraft]);
+  const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const from = today < p.startDate ? p.startDate : today;
@@ -232,7 +225,6 @@ export function Coach({ plan, today }: { plan: Plan; today: string }) {
           <label className="field">
             <span className="sr-only">Message to your coach</span>
             <textarea
-              id="coach-input"
               className="input"
               rows={2}
               maxLength={500}

@@ -18,9 +18,6 @@ interface Ui {
   stopRest: () => void;
   showToast: (text: string, undo?: () => void) => void;
   hideToast: () => void;
-  /** Text to put in the coach's box (not sent) when another screen hands over a request. */
-  coachDraft: string;
-  setCoachDraft: (text: string) => void;
 }
 
 export const useUi = create<Ui>((set) => ({
@@ -33,8 +30,6 @@ export const useUi = create<Ui>((set) => ({
   stopRest: () => set({ rest: null, restReady: null }),
   showToast: (text, undo) => set({ toast: { text, undo } }),
   hideToast: () => set({ toast: null }),
-  coachDraft: '',
-  setCoachDraft: (text) => set({ coachDraft: text }),
 }));
 
 /** Today's local date; re-checks every minute so the app rolls over at midnight. */

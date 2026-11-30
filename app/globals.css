@@ -224,6 +224,7 @@
 .ev-dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .ev-banner { display: flex; flex-direction: column; gap: 10px; }
 .ev-banner .row-gap .btn-ghost { min-height: 44px; }
+.ev-moves { margin: 0; padding-left: 18px; font-size: 15px; line-height: 1.6; }
 
 /* ---------- Explain this ---------- */
 .why { display: flex; flex-direction: column; gap: 10px; }
@@ -338,12 +339,3 @@
 .faq summary::-webkit-details-marker { display: none; }
 .faq details[open] .faq-plus { transform: rotate(45deg); }
 
-/* ---------- Printable shop card (/card) ---------- */
-.shop-sheet { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; max-width: 420px; }
-.shop-card { background: var(--color-surface); border: 1px solid var(--color-gold); border-radius: 12px; padding: 22px 24px; }
-@media print {
-  @page { margin: 12mm; }
-  body { background: #fff; }
-  .shop-sheet { max-width: none; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .shop-card { border: 1px dashed #b9a3ad; border-radius: 0; break-inside: avoid; min-height: 62mm; }
-}

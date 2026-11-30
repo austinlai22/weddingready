@@ -217,7 +217,7 @@ test('the current tab stays readable under the pointer', async ({ page }) => {
   await expect(tab).toHaveCSS('color', 'rgb(251, 246, 243)');
 });
 
-test('wedding events: a party hands the day to the coach, a trip switches equipment, and Settings keeps them', async ({ page }) => {
+test('wedding events: a party moves the session within the week, a trip switches equipment, and Settings keeps them', async ({ page }) => {
   const con = watchConsole(page);
   await page.clock.install({ time: MONDAY });
   await seed(page);
@@ -240,12 +240,20 @@ test('wedding events: a party hands the day to the coach, a trip switches equipm
   await events.getByRole('button', { name: 'Add event' }).click();
   await expect(events.getByText(/Nov 18–Nov 21/)).toBeVisible();
 
-  // Monday has Strength A and the party: train earlier, or hand it to the coach (who only proposes).
+  // Monday has Strength A and the party: train earlier, or move it to a day that keeps the rules (this week only, on Apply).
   await page.goto('/train');
-  await expect(page.getByText('Engagement party tonight.')).toBeVisible();
-  await page.getByRole('button', { name: 'Ask the coach to move it' }).click();
-  await expect(page).toHaveURL(/\/plan#coach$/);
-  await expect(page.getByLabel('Message to your coach')).toHaveValue('I have a party on Monday and can’t train that day. Can you move that session?');
+  const party = page.getByRole('note').filter({ hasText: 'Engagement party tonight.' });
+  await expect(party).toBeVisible();
+  const day = party.getByRole('button').first();
+  const dayName = (await day.textContent())!.trim();
+  expect(['Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']).toContain(dayName);
+  await day.click();
+  await expect(page.getByText(`Move Strength A to ${dayName}?`)).toBeVisible();
+  expect((await stored(page)).scheduleHistory ?? []).toEqual([]);
+  await page.getByRole('button', { name: 'Apply' }).click();
+  await expect(page.getByText(`Moved to ${dayName} for this week.`)).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Strength A' })).toHaveCount(0);
+  expect((await stored(page)).scheduleHistory?.length).toBeGreaterThan(0);
 
   // Thursday is during the trip: switch to no equipment for those dates.
   await page.goto('/train');

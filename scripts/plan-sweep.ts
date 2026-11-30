@@ -12,6 +12,7 @@ import { buildPlan, dayPlan, targetsFor } from '../lib/engine/plan';
 import { bmr, weightAtBmi } from '../lib/engine/nutrition';
 import { engineTemplate, validateTemplate } from '../lib/engine/schedule';
 import { sessionMinutes } from '../lib/engine/workouts';
+import { placeStrengthDays } from '../lib/engine/split';
 import { recommendWeek } from '../lib/engine/recommend';
 import { addDays } from '../lib/engine/dates';
 import type { Goal, Profile } from '../lib/types';
@@ -65,7 +66,14 @@ for (const wedding of ['2026-12-10', '2027-02-20', '2027-10-17']) {
   }
   if (plan.profile.goals.includes('lose_fat') && plan.profile.goals.includes('maintain')) flag('lose+maintain', ctx);
   const weeks = plan.timeline.totalWeeks;
-  const rec = recommendWeek({ goals: plan.profile.goals, experience, weeksToWedding: weeks, activities: [], equipment, focusAreas: plan.profile.focusAreas, age });
+  const rec = recommendWeek({ goals: plan.profile.goals, experience, weeksToWedding: weeks, activities: [], equipment, focusAreas: plan.profile.focusAreas, age, sex: plan.profile.sex });
+  if (plan.profile.sex === 'female') {
+    // The women's default keeps 2 rest days and 30-minute sessions.
+    const busyDays = new Set([...placeStrengthDays(rec.strengthDays, [], equipment, plan.profile.focusAreas), ...(rec.cardio?.days ?? [])]);
+    if (7 - busyDays.size < 2) flag('women: fewer than 2 rest days', ctx + JSON.stringify([...busyDays]));
+    if (rec.sessionMinutes !== 30) flag('women: session not 30 min', ctx);
+    if (weeks >= 4 && busyDays.size < 5 && !(experience === 'new' || age >= 65)) flag('women: under 5 workout days', ctx + busyDays.size);
+  }
   if (age >= 65 && rec.strengthDays === 5) flag('5 days at 65+', ctx);
   if (rec.cardio && new Set(rec.cardio.days).size !== rec.cardio.days.length) flag('cardio dup days', ctx);
   const recPlan = buildPlan({ ...p, strengthDays: rec.strengthDays, activities: rec.cardio ? [rec.cardio] : [] });
