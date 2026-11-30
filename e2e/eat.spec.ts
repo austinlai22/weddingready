@@ -90,3 +90,26 @@ test('AI estimate falls back to manual entry when AI is unavailable', async ({ p
   await expect(dinner.getByLabel('What was it?')).toBeVisible();
   await expect(dinner.getByText('AI help is taking a break for today. You can still enter it yourself.')).toBeVisible();
 });
+
+test('“Why these calories?” works the number out, and only one explanation is open at a time', async ({ page }) => {
+  const con = watchConsole(page);
+  await page.clock.install({ time: MONDAY });
+  await seed(page);
+  await page.goto('/eat');
+  const calories = page.getByRole('button', { name: 'Why these calories?' });
+  await calories.click();
+  await expect(calories).toHaveAttribute('aria-expanded', 'true');
+  const panel = page.getByRole('region', { name: 'Why these calories?' });
+  await expect(panel.getByText('Your body at rest')).toBeVisible();
+  await expect(panel.getByText('You burn about')).toBeVisible();
+  // The sum ends at the same range the Eat tab aims for.
+  await expect(panel.getByText(/~1,580–1,830 kcal/)).toBeVisible();
+
+  await page.getByRole('button', { name: 'Why this protein?' }).click();
+  await expect(panel).toBeHidden();
+  const protein = page.getByRole('region', { name: 'Why this protein?' });
+  await expect(protein.getByText('98–122 g')).toBeVisible();
+  await page.getByRole('button', { name: 'Why this protein?' }).click();
+  await expect(protein).toBeHidden();
+  expect(con.errors).toEqual([]);
+});

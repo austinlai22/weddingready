@@ -6,6 +6,7 @@ import { Closer } from '@/components/AppShell';
 import { ExerciseCard } from '@/components/train/ExerciseCard';
 import { PhaseSection } from '@/components/train/PhaseSection';
 import { WeekStrip, type StripDay } from '@/components/train/WeekStrip';
+import { Explain } from '@/components/ui/Explain';
 import { CheckBox } from '@/components/ui/icons';
 import { track } from '@/lib/analytics';
 import { PHASE_COPY } from '@/lib/engine/copy';
@@ -15,6 +16,7 @@ import { doneTargets, isDayDone, latestWeight, REST_ID, weekSessions } from '@/l
 import { useApp } from '@/lib/state/store';
 import { usePlan, useSchedule, useToday, useUi, useViewDate } from '@/lib/ui';
 import { EASY_CARDIO_ID } from '@/lib/types';
+import { whySession } from '@/lib/why';
 
 const ACTIVITY_TAG = { walk: 'Walk', run: 'Run', pilates: 'Pilates', yoga: 'Yoga', cycling: 'Cycle', classes: 'Class', sports: 'Sport', other: '' } as const;
 
@@ -146,7 +148,7 @@ export default function TrainPage() {
 
         {day.mainSessions.map((s) =>
           s.kind === 'strength' ? (
-            <StrengthBlock key={s.ref.id} plan={plan} date={date} s={s} isDone={done.has(s.ref.id)} locked={future} />
+            <StrengthBlock key={s.ref.id} plan={plan} day={day} date={date} s={s} isDone={done.has(s.ref.id)} locked={future} />
           ) : (
             <ActivityBlock key={s.ref.id} date={date} s={s} isDone={done.has(s.ref.id)} locked={future} />
           ),
@@ -176,7 +178,7 @@ export default function TrainPage() {
   );
 }
 
-function StrengthBlock({ plan, date, s, isDone, locked }: { plan: Plan; date: string; s: StrengthSession; isDone: boolean; locked: boolean }) {
+function StrengthBlock({ plan, day, date, s, isDone, locked }: { plan: Plan; day: DayPlan; date: string; s: StrengthSession; isDone: boolean; locked: boolean }) {
   const logs = useApp((st) => st.logs);
   const tapSet = useApp((st) => st.tapSet);
   const setWeight = useApp((st) => st.setWeight);
@@ -199,6 +201,7 @@ function StrengthBlock({ plan, date, s, isDone, locked }: { plan: Plan; date: st
           Rest <strong style={{ color: '#2A1F23' }}>{restText}</strong> · tap a set to start the timer
         </p>
       </div>
+      <Explain items={[{ topic: 'session', label: 'Why these sets?', why: whySession(plan, day, s) }]} />
       <button type="button" className="check-card" aria-pressed={warm} disabled={locked} onClick={() => toggleWarmup(date, s.ref.id)}>
         <CheckBox on={warm} />
         <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>

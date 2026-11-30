@@ -12,6 +12,8 @@ import { targetsFor } from '@/lib/engine/plan';
 import { ED_HELPLINE } from '@/lib/engine/guardrails';
 import { usePlan, useToday } from '@/lib/ui';
 import { ExpectationLine } from '@/components/setup/ExpectationLine';
+import { Explain } from '@/components/ui/Explain';
+import { whyPhases } from '@/lib/why';
 
 export default function PlanPage() {
   const plan = usePlan()!;
@@ -39,6 +41,7 @@ export default function PlanPage() {
       </section>
 
       <PhaseTimeline plan={plan} today={today} />
+      <Explain items={[{ topic: 'phases', label: 'Why these dates?', why: whyPhases(plan) }]} />
       {t.fittingConstrained && (
         <div className="banner">
           <strong>About your fitting.</strong> It’s soon enough that Maintain can’t start a full 2 weeks before it without cutting the early phases too short, so it starts as early as it can.

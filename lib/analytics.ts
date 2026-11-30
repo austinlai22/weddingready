@@ -29,7 +29,8 @@ export type AnalyticsEvent =
   | 'calendar_exported'
   | 'plan_code_copied'
   | 'coach'
-  | 'setup_describe';
+  | 'setup_describe'
+  | 'explain_opened';
 
 type Props = Record<string, string | number | boolean | string[]>;
 
@@ -38,6 +39,33 @@ let loading: Promise<PostHog | null> | null = null;
 let deviceId = '';
 let optedOut = false;
 const queue: [AnalyticsEvent, Props | undefined][] = [];
+
+/**
+ * PostHog properties that hold a page address or referrer. Addresses can carry a
+ * plan code after the "#" (wr1.…), so none of them are sent.
+ */
+export const URL_PROPERTIES = [
+  '$ip',
+  '$current_url',
+  '$pathname',
+  '$host',
+  '$referrer',
+  '$referring_domain',
+  '$initial_referrer',
+  '$initial_referring_domain',
+  '$initial_current_url',
+  '$initial_pathname',
+  '$session_entry_url',
+  '$session_entry_pathname',
+  '$session_entry_host',
+  '$session_entry_referrer',
+  '$session_entry_referring_domain',
+] as const;
+
+/** True for a value that looks like a web address or contains a plan code. */
+export function leaksAddress(v: string): boolean {
+  return /^[a-z][a-z0-9+.-]*:\/\//i.test(v) || /wr1\./.test(v) || v.includes('#');
+}
 
 const KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY;
 const HOST = process.env.NEXT_PUBLIC_POSTHOG_HOST || 'https://us.i.posthog.com';
@@ -65,9 +93,16 @@ export function configureAnalytics(id: string, optOut: boolean) {
           capture_pageleave: false,
           disable_session_recording: true,
           disable_surveys: true,
+          // No feature flags: the flags request carries the first page address ($initial_current_url).
+          advanced_disable_flags: true,
           disable_external_dependency_loading: true,
           save_referrer: false,
-          property_denylist: ['$ip', '$current_url', '$pathname', '$referrer', '$referring_domain', '$initial_referrer', '$initial_referring_domain'],
+          property_denylist: [...URL_PROPERTIES],
+          // Belt and braces: drop any address-like value PostHog adds that the denylist doesn't name.
+          before_send: (e) => {
+            if (e?.properties) for (const [k, v] of Object.entries(e.properties)) if (k.startsWith('$') && typeof v === 'string' && leaksAddress(v)) delete e.properties[k];
+            return e;
+          },
         });
         client = posthog;
         for (const [e, p] of queue.splice(0)) posthog.capture(e, p);
